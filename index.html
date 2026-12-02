@@ -8,20 +8,25 @@
   <meta name="theme-color" content="#0c0b10">
   <link rel="canonical" href="https://aleimar.github.io/apvillabrille17/">
   <meta property="og:title" content="Aleimar Villabrille — Interactive AI Portfolio">
-  <meta property="og:description" content="From molecular dynamics to multi-agent systems. Explore the work in an interactive lab.">
+  <meta property="og:description" content="Explore multi-agent reporting, graph retrieval, and interactive agents in Aleimar’s capability lab.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://aleimar.github.io/apvillabrille17/portfolio-assets/portfolio-share.jpg">
-  <meta property="og:image:alt" content="Aleimar Villabrille, AI engineer in the Philippines, alongside a violet and cyan generative sculpture">
+  <meta property="og:image:alt" content="Aleimar Villabrille, agentic AI engineer in the Philippines, alongside an illuminated agent routing diagram">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.png">
   <link rel="preload" href="portfolio-assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="portfolio.css">
+  <link rel="stylesheet" href="lab-agent-routing.css">
+  <link rel="stylesheet" href="lab-agent-interfaces.css">
+  <script src="agent-engine.js" defer></script>
   <script src="kinetic.js" defer></script>
   <script src="lab-systems.js" defer></script>
   <script src="lab-language.js" defer></script>
   <script src="lab-agents.js" defer></script>
+  <script src="lab-agent-interfaces.js" defer></script>
+  <script src="lab-agent-routing.js" defer></script>
   <script src="portfolio.js" defer></script>
 </head>
 <body>
@@ -38,21 +43,22 @@
     <section class="hero" aria-labelledby="intro">
       <div class="hero-grid wrap">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="beacon" aria-hidden="true"></span> AI engineer <span class="slash">/</span> Philippines</p>
+          <p class="eyebrow"><span class="beacon" aria-hidden="true"></span> Agentic AI engineer <span class="slash">/</span> Philippines</p>
           <h1 id="intro">Aleimar<br>Villabrille<span>.</span></h1>
-          <p class="lead">I went from studying Filipino language and protein dynamics to building AI agents that work together.</p>
+          <p class="lead">I build AI agents that work together to find answers in documents, analyze data, and create interactive reports.</p>
           <a class="button primary" href="#lab"><span class="tiles-icon" aria-hidden="true"></span>Explore the lab</a>
         </div>
-        <figure class="artwork" aria-label="Interactive generative sculpture">
+        <figure class="artwork" aria-label="Interactive agent workflow and generative sculptures">
           <div class="visual-stage">
             <span class="corner tl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
-            <div class="stage-caption"><span class="art-cross" aria-hidden="true">+</span> Generative study</div>
-            <canvas tabindex="0" aria-label="Rotating generative sculpture. Drag or use the arrow keys to rotate."></canvas>
-            <div class="art-meta"><a class="figure-label" href="#study-bio">Explore bioinformatics</a><span class="drag-hint">Drag to rotate</span></div>
+            <div class="stage-caption"><span class="art-cross" aria-hidden="true">+</span> <span class="stage-title">Agent workflow</span></div>
+            <label class="route-picker"><span class="sr-only">Route a sample request</span><select aria-label="Route a sample request"><option value="both">Compare and explain</option><option value="retrieve">Look up a report</option><option value="query">Analyze revenue</option></select></label>
+            <canvas tabindex="0" role="img" aria-label="A coordinator sends a request to retrieval and SQL agents and combines their results. Drag or use arrow keys to change the view."></canvas>
+            <div class="art-meta"><a class="figure-label" href="#study-multiagent">Trace a handoff</a><span class="drag-hint">Drag to rotate</span></div>
           </div>
           <figcaption class="art-controls">
             <div class="forms" role="group" aria-label="Sculpture forms">
-              <button data-form aria-pressed="true">Fold</button><button data-form aria-pressed="false">Network</button><button data-form aria-pressed="false">Orbits</button>
+              <button data-form="agents" aria-pressed="true">Agents</button><button data-form="fold" aria-pressed="false">Fold</button><button data-form="network" aria-pressed="false">Network</button>
             </div>
             <button class="motion-toggle" type="button" data-playing="true">Pause motion</button>
           </figcaption>
@@ -66,10 +72,10 @@
         <p class="lab-index">12 experiments <span>/</span> 4 collections</p>
       </div>
       <div class="collections" role="group" aria-label="Experiment collections">
-        <button type="button" class="collection" data-group="research" aria-pressed="true"><span class="cover cover-bio" aria-hidden="true"></span><span class="collection-name">Research &amp; biology</span><span class="collection-count">2 studies</span></button>
+        <button type="button" class="collection" data-group="agents" aria-pressed="true"><span class="cover cover-agents" aria-hidden="true"></span><span class="collection-name">Agent systems</span><span class="collection-count">4 studies</span></button>
+        <button type="button" class="collection" data-group="research" aria-pressed="false"><span class="cover cover-bio" aria-hidden="false"></span><span class="collection-name">Research &amp; biology</span><span class="collection-count">2 studies</span></button>
         <button type="button" class="collection" data-group="language" aria-pressed="false"><span class="cover cover-language" aria-hidden="true"></span><span class="collection-name">Language &amp; vision</span><span class="collection-count">4 studies</span></button>
         <button type="button" class="collection" data-group="systems" aria-pressed="false"><span class="cover cover-systems" aria-hidden="true"></span><span class="collection-name">Data &amp; operations</span><span class="collection-count">2 studies</span></button>
-        <button type="button" class="collection" data-group="agents" aria-pressed="false"><span class="cover cover-agents" aria-hidden="true"></span><span class="collection-name">Agent systems</span><span class="collection-count">4 studies</span></button>
       </div>
       <div class="experiment" id="experiment" hidden>
         <div class="experiment-menu" role="group" aria-label="Choose an experiment"></div>
@@ -85,8 +91,8 @@
         </div>
       </div>
       <noscript>
-        <style>.art-controls,.collections,.drag-hint{display:none}</style>
-        <p class="static-lab">The lab covers Filipino NLP research, molecular dynamics, sentiment analysis, conversational AI, image classification, intent and entity recognition, data engineering, model monitoring, agentic AI, multi-agent systems, GraphRAG, and interactive agents. Enable JavaScript to run the experiments.</p>
+        <style>.art-controls,.collections,.route-picker,.drag-hint,.figure-label{display:none}</style>
+        <p class="static-lab">The lab starts with agentic AI, multi-agent systems, GraphRAG, and interactive agents. It also covers Filipino NLP, molecular dynamics, conversational AI, computer vision, data engineering, and model operations. Enable JavaScript to run the experiments.</p>
         <p><a href="video.mp4">Watch the molecular simulation</a> · <a href="https://aleimar.github.io/AI402ZAgenticUI/">Read the Agentic UI tutorial</a></p>
       </noscript>
     </section>

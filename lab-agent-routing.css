@@ -1,0 +1,392 @@
+.ar-scene {
+  --ar-ink: #f2eefb;
+  --ar-muted: #c2bbd0;
+  --ar-line: #383340;
+  --ar-bg: #131218;
+  --ar-purple: #cfb8ff;
+  --ar-mint: #9cebd6;
+  --ar-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ar-line);
+  border-radius: 14px;
+  background: var(--ar-bg);
+  color: var(--ar-ink);
+  font:
+    400 0.95rem/1.45 Geist,
+    system-ui,
+    sans-serif;
+  container-type: inline-size;
+}
+.ar-scene .ar-head,
+.ar-scene .ar-transport,
+.ar-scene .ar-scheduler {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+}
+.ar-scene .ar-head {
+  justify-content: space-between;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--ar-line);
+  background: #1e1925;
+}
+.ar-scene .ar-eyebrow,
+.ar-scene .ar-tag,
+.ar-scene .ar-phase,
+.ar-scene .ar-index,
+.ar-scene .ar-evidence,
+.ar-scene .ar-beat,
+.ar-scene .ar-node-caption,
+.ar-scene .ar-cell {
+  font-family: var(--ar-mono);
+}
+.ar-scene .ar-eyebrow,
+.ar-scene .ar-phase {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  color: var(--ar-purple);
+}
+.ar-scene .ar-tag,
+.ar-scene .ar-index {
+  font-size: 0.72rem;
+  color: var(--ar-muted);
+}
+.ar-scene .ar-choices,
+.ar-scene .ar-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+.ar-scene .ar-choices {
+  margin: 0.95rem 1rem 0;
+}
+.ar-scene button {
+  min-height: 2.45rem;
+  border: 1px solid #48414e;
+  border-radius: 7px;
+  background: #1d1a23;
+  color: var(--ar-muted);
+  padding: 0.36rem 0.7rem;
+  font:
+    520 0.84rem/1.3 Geist,
+    system-ui,
+    sans-serif;
+}
+.ar-scene button:hover:not(:disabled) {
+  border-color: var(--ar-purple);
+  color: white;
+}
+.ar-scene button:focus-visible,
+.ar-scene input:focus-visible + i {
+  outline: 2px solid var(--ar-mint);
+  outline-offset: 2px;
+}
+.ar-scene button[aria-pressed="true"] {
+  background: #352940;
+  color: #eddbff;
+  border-color: #856a9a;
+}
+.ar-scene button:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+.ar-scene .ar-prompt {
+  padding: 0.9rem 1rem 1rem;
+  font-size: clamp(1.08rem, 3.4cqw, 1.48rem);
+  font-weight: 540;
+  letter-spacing: -0.035em;
+  line-height: 1.23;
+}
+.ar-scene .ar-instrument,
+.ar-scene .ar-score {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: #0e1018;
+  background-image:
+    linear-gradient(#80709112 1px, transparent 1px),
+    linear-gradient(90deg, #80709112 1px, transparent 1px);
+  background-size: 20px 20px;
+  border-block: 1px solid var(--ar-line);
+}
+.ar-scene .ar-instrument {
+  height: clamp(10.5rem, 36cqw, 14.5rem);
+}
+.ar-scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ar-scene .ar-node-caption {
+  position: absolute;
+  padding: 0.12rem 0.28rem;
+  border-radius: 0.22rem;
+  background: #0e1018d9;
+  color: #e6dfef;
+  font-size: clamp(0.65rem, 2cqw, 0.81rem);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  line-height: 1.25;
+}
+.ar-scene .ar-inlet {
+  left: 11.5%;
+  top: calc(50% + 12px);
+}
+.ar-scene .ar-core {
+  left: 39%;
+  top: 80%;
+  color: var(--ar-purple);
+}
+.ar-scene .ar-sql {
+  left: 79%;
+  top: calc(27% + 16px);
+  color: var(--ar-mint);
+}
+.ar-scene .ar-guide {
+  left: 79%;
+  top: calc(74% + 16px);
+  color: var(--ar-purple);
+}
+.ar-scene .ar-options {
+  padding: 0.32rem 1rem 0;
+}
+.ar-scene .ar-switch {
+  min-height: 2.55rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+  position: relative;
+}
+.ar-scene .ar-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.ar-scene .ar-switch i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 1.8rem;
+  height: 1.05rem;
+  padding: 2px;
+  border-radius: 10px;
+  background: #5a4b4d;
+  border: 1px solid #86757a;
+}
+.ar-scene .ar-switch i::after {
+  content: "";
+  display: block;
+  width: 0.64rem;
+  height: 0.64rem;
+  border-radius: 100%;
+  background: #e2d4cb;
+}
+.ar-scene .ar-switch input:checked + i {
+  justify-content: flex-end;
+  background: #244c43;
+  border-color: #679c8f;
+}
+.ar-scene .ar-switch input:checked + i::after {
+  background: #a7f5d9;
+}
+.ar-scene .ar-readout {
+  padding: 0.7rem 1rem 0.95rem;
+}
+.ar-scene .ar-output {
+  margin: 0.27rem 0 0.42rem;
+  color: var(--ar-ink);
+  font-size: 0.96rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ar-scene .ar-evidence {
+  display: block;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--ar-mint);
+  overflow-wrap: anywhere;
+}
+.ar-scene[data-availability="offline"] .ar-evidence {
+  color: #ffd29f;
+}
+.ar-scene .ar-transport {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--ar-line);
+}
+.ar-scene button[data-action="play"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  background: var(--ar-purple);
+  color: #231629;
+  border-color: var(--ar-purple);
+}
+.ar-scene button[data-action="play"]:hover {
+  background: #ead8ff;
+  color: #211326;
+}
+.ar-scene .ar-play-icon {
+  display: inline-block;
+  border: 0.28rem solid transparent;
+  border-right: 0;
+  border-left: 0.42rem solid currentColor;
+}
+.ar-scene[data-playing="true"] .ar-play-icon {
+  height: 0.58rem;
+  width: 0.46rem;
+  border: 0;
+  border-inline: 2px solid currentColor;
+}
+.ar-scene .ar-index {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.ar-scene .ar-scheduler {
+  justify-content: space-between;
+  margin: 0 1rem 0.8rem;
+  font-size: 0.84rem;
+  color: var(--ar-muted);
+}
+.ar-scene .ar-modes {
+  gap: 0;
+  border: 1px solid #4a4053;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.ar-scene .ar-modes button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  min-height: 2.1rem;
+}
+.ar-scene .ar-modes button[aria-pressed="true"] {
+  color: #dceee8;
+  background: #293d37;
+}
+.ar-scene .ar-score {
+  --track-width: clamp(5.2rem, 20cqw, 7rem);
+  padding: 0.6rem 0.8rem 0.85rem;
+}
+.ar-scene .ar-grid {
+  display: grid;
+  grid-template-columns: var(--track-width) repeat(var(--beats), minmax(0, 1fr));
+  align-items: center;
+}
+.ar-scene .ar-track-label {
+  color: var(--track, #b9b0c7);
+  font-size: clamp(0.7rem, 2.25cqw, 0.86rem);
+  font-weight: 550;
+  white-space: nowrap;
+}
+.ar-scene .ar-ruler-label {
+  color: var(--ar-muted);
+  font: 0.7rem/1.3 var(--ar-mono);
+}
+.ar-scene .ar-beat {
+  position: relative;
+  z-index: 1;
+  border-radius: 0;
+  border: 0;
+  color: var(--ar-muted);
+  font: 0.73rem/1 var(--ar-mono);
+  background: transparent;
+  min-height: 2.1rem;
+  padding: 0.2rem;
+}
+.ar-scene .ar-beat[aria-pressed="true"] {
+  color: #f1e1ff;
+  background: #4c3a66;
+  border-radius: 5px 5px 0 0;
+}
+.ar-scene .ar-cell {
+  min-width: 0;
+  align-self: stretch;
+  display: grid;
+  align-items: center;
+  min-height: 2.4rem;
+  padding: 0 0.14rem;
+  border-top: 1px solid #ffffff0c;
+  border-left: 1px solid #ffffff0c;
+}
+.ar-scene .ar-cell[data-current] {
+  background: #cba6ff0c;
+}
+.ar-scene .ar-cell > span {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--track) 50%, #171720);
+  background: color-mix(in srgb, var(--track) 16%, #171720);
+  color: var(--track);
+  padding: 0.3rem 0.04rem;
+  font: 500 clamp(0.6rem, 2.1cqw, 0.78rem)/1.1 var(--ar-mono);
+}
+.ar-scene .ar-cell[data-current] > span {
+  color: #16151e;
+  background: var(--track);
+  border-color: var(--track);
+}
+.ar-scene .ar-cursor {
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+  top: 2.65rem;
+  bottom: 0.65rem;
+  width: 1px;
+  background: linear-gradient(transparent, #cabcf5a6, transparent);
+  left: calc(
+    0.8rem + var(--track-width) +
+      ((100% - 1.6rem - var(--track-width)) / var(--count)) * var(--position)
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ar-scene .ar-cursor {
+    transition: left 0.42s ease;
+  }
+  .ar-scene .ar-cell > span {
+    transition:
+      background 0.22s ease,
+      color 0.22s ease;
+  }
+}
+@container (max-width: 320px) {
+  .ar-scene .ar-head,
+  .ar-scene .ar-readout,
+  .ar-scene .ar-transport,
+  .ar-scene .ar-options,
+  .ar-scene .ar-prompt {
+    padding-inline: 0.75rem;
+  }
+  .ar-scene .ar-choices,
+  .ar-scene .ar-scheduler {
+    margin-inline: 0.75rem;
+  }
+  .ar-scene .ar-index {
+    font-size: 0.65rem;
+  }
+  .ar-scene .ar-score {
+    --track-width: 4.7rem;
+    padding-inline: 0.45rem;
+  }
+  .ar-scene .ar-cursor {
+    display: none;
+  }
+  .ar-scene .ar-cell {
+    padding-inline: 1px;
+  }
+  .ar-scene .ar-tag {
+    font-size: 0.65rem;
+  }
+}

@@ -9,10 +9,15 @@
   const pause = document.querySelector(".motion-toggle");
   const label = document.querySelector(".figure-label");
   const TAU = 2 * Math.PI;
+  const routePicker = stage.querySelector(".route-picker");
+  const routeSelect = routePicker.querySelector("select");
+  const stageTitle = stage.querySelector(".stage-title");
+  const renderAgents = window.createAgentEngine(ctx);
   const relatedStudies = [
+    ["multiagent", "Trace a handoff"],
     ["bio", "Explore bioinformatics"],
     ["sentiment", "Explore neural sentiment analysis"],
-    ["multiagent", "Explore multi-agent routing"],
+
   ];
   let mode = 0,
     angle = 0,
@@ -22,6 +27,7 @@
     width = 1,
     height = 1,
     inView = true;
+  let elapsed = 0;
   let pointer = null,
     frame = 0,
     last = 0;
@@ -216,8 +222,9 @@
       return true;
     };
   }
-  const renderRibbon = makeRibbonRenderer();
+  let renderRibbon;
   function drawKnot() {
+    if (renderRibbon === undefined) renderRibbon = makeRibbonRenderer();
     if (renderRibbon?.()) return;
     const screen = vertices.map((v) => project(v.position));
     for (const f of faces) f.depth = screen[f.k].z + screen[f.c].z;
@@ -318,55 +325,26 @@
       dot(p, r * 0.32, "#f0ecff");
     });
   }
-  function orbit(t, j) {
-    const r = 1.5 + j * 0.1,
-      a = t + 0.2 * j;
-    const x = r * Math.cos(a),
-      y = r * Math.sin(a) * 0.42,
-      z = r * Math.sin(a) * 0.82;
-    const tilt = j * 1.04;
-    return [
-      x * Math.cos(tilt) - y * Math.sin(tilt),
-      x * Math.sin(tilt) + y * Math.cos(tilt),
-      z,
-    ];
-  }
-  function drawAgents() {
-    const center = project([0, 0, 0]);
-    const colors = ["#ae91ff", "#98f7dc", "#7eaaff"];
-    for (let j = 0; j < 3; j++) {
-      let prev = project(orbit(0, j));
-      for (let k = 1; k <= 95; k++) {
-        const p = project(orbit((TAU * k) / 95, j));
-        line(prev, p, colors[j] + "92", 1.2);
-        prev = p;
-      }
-      for (let k = 0; k < 5; k++) {
-        const p = project(orbit((TAU * k) / 5 + angle * 0.7 + j, j));
-        line(center, p, colors[j] + "50", 0.9);
-        dot(p, 11, colors[j] + "22");
-        dot(p, 5, colors[j]);
-      }
-    }
-    dot(center, 22, "#ab91ff23");
-    dot(center, 12, "#bcaaff");
-    dot(center, 5, "#f8f4ff");
-  }
   function draw() {
     ctx.clearRect(0, 0, width, height);
-    const yaw = angle + (mode === 0 ? 0.45 : mode === 1 ? 0.27 : 0.12);
-    const tilt = pitch + (mode === 0 ? -0.72 : mode === 1 ? -0.16 : 0.3);
-    sinY = Math.sin(yaw);
-    cosY = Math.cos(yaw);
-    sinX = Math.sin(tilt);
-    cosX = Math.cos(tilt);
-    [drawKnot, drawNetwork, drawAgents][mode]();
+    if (mode === 0) {
+      renderAgents({width, height, time: elapsed, yaw: angle, pitch, task: routeSelect.value});
+      return;
+    }
+    const yaw = angle + (mode === 1 ? 0.45 : 0.27);
+    const tilt = pitch + (mode === 1 ? -0.72 : -0.16);
+    sinY = Math.sin(yaw); cosY = Math.cos(yaw);
+    sinX = Math.sin(tilt); cosX = Math.cos(tilt);
+    if (mode === 1) drawKnot();
+    else drawNetwork();
   }
   function tick(now) {
     frame = 0;
     if (!inView || document.hidden || !spin) return;
     if (now - last >= 44) {
-      angle += Math.min(now - last, 80) * 0.00016;
+      const step = Math.min(now - last, 80);
+      elapsed += step / 1000;
+      if (mode !== 0) angle += step * 0.00016;
       draw();
       last = now;
     }
@@ -393,6 +371,9 @@
   buttons.forEach((button, i) =>
     button.addEventListener("click", () => {
       mode = i;
+      routePicker.hidden = i !== 0;
+      stageTitle.textContent = i === 0 ? "Agent workflow" : "Generative study";
+      canvas.setAttribute("aria-label", i === 0 ? routeDescription() : "Generative sculpture. Drag or use arrow keys to rotate.");
       angle = 0;
       pitch = 0;
       buttons.forEach((b, j) =>
@@ -404,6 +385,15 @@
       draw();
     }),
   );
+  function routeDescription() {
+    const workers = {both: "retrieval and SQL", retrieve: "retrieval", query: "SQL"};
+    return "The coordinator routes this request through " + workers[routeSelect.value] + " to compose the report. Drag or use arrow keys to change the view.";
+  }
+  routeSelect.addEventListener("change", () => {
+    elapsed = 0;
+    canvas.setAttribute("aria-label", routeDescription());
+    draw();
+  });
   pause.addEventListener("click", () => {
     spin = !spin;
     sync();

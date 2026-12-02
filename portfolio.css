@@ -316,7 +316,7 @@ h2 span {
   cursor: grabbing;
 }
 .visual-stage:not(.art-ready) canvas {
-  background: url("portfolio-assets/fold.webp") center/contain no-repeat;
+  background: url("portfolio-assets/agent-workflow.webp") center/contain no-repeat;
 }
 .corner {
   width: 12px;
@@ -875,4 +875,17 @@ h2 {
   .motion-toggle {
     font-size: 0.75rem;
   }
+}
+
+.route-picker {
+  position:absolute;z-index:2;right:.65rem;top:.32rem;
+}
+.route-picker select {
+  min-height:32px;max-width:100%;border:1px solid #51445e;border-radius:6px;
+  padding:.22rem .35rem;background:#211a2b;color:#e9dcff;font-size:.78rem;
+}
+@media(max-width:400px){
+  .route-picker{right:.17rem;top:.2rem}
+  .route-picker select{font-size:.71rem;min-height:28px}
+  .stage-caption{left:.34rem}
 }

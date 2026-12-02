@@ -1,9 +1,9 @@
 (() => {
   const collections = {
+    agents: ["agentic", "multiagent", "graphrag", "interactive"],
     research: ["research", "bio"],
     language: ["sentiment", "conversation", "vision", "entities"],
     systems: ["data", "mlops"],
-    agents: ["agentic", "multiagent", "graphrag", "interactive"],
   };
   const studies = {
     research: {
@@ -172,7 +172,7 @@
       selectStudy(key);
       shell.scrollIntoView({ block: "start", behavior: "instant" });
     } else if (!currentStudy || fragment === "lab" || !fragment)
-      selectStudy("research");
+      selectStudy("agentic");
   }
   groups.forEach((button) =>
     button.addEventListener("click", () => {
