@@ -76,7 +76,7 @@
       title: "Let the question choose the tool",
       context: "Agentic AI · JPMorganChase",
       description:
-        "My reporting work brings documentation and structured data into the same workflow. Choose a question and follow the tool call needed to answer it.",
+        "My reporting agents use different tools for documents and data. Choose a question, step through the decision, then disconnect the tool to see how missing evidence changes the answer.",
       tools: "Google ADK · Tool calling · Retrieval",
     },
     multiagent: {
@@ -84,7 +84,7 @@
       title: "Meet the reporting team",
       context: "Multi-agent systems · JPMorganChase",
       description:
-        "I built a reporting workflow with a retrieval agent and a SQL analysis agent. Trace how a coordinator can route different requests to each specialist.",
+        "I built a reporting workflow with retrieval and SQL specialists. Run the sample brief twice, in parallel and in sequence, to see when the coordinator has enough evidence to write its answer.",
       tools: "Google ADK · RAG · SQL",
     },
     graphrag: {
@@ -92,7 +92,7 @@
       title: "Trace an answer to its sources",
       context: "Graph retrieval · In exploration",
       description:
-        "I’m exploring how TigerGraph can connect documentation, tables, and code. Select a node in this sample lineage graph to follow the relationships a retriever could use.",
+        "I’m exploring how TigerGraph can connect documentation, tables, and code. Pick a question to watch the retrieval path unfold, or select a source to read the evidence yourself.",
       tools: "TigerGraph · GraphRAG · Data lineage",
     },
     interactive: {
@@ -100,7 +100,7 @@
       title: "A dashboard that takes direction",
       context: "Interactive agents · In development",
       description:
-        "I’m building agent-assisted reporting interfaces with AG-UI and CopilotKit. Change the instruction to see a dashboard render different views of the BrightCart teaching dataset.",
+        "I’m building reporting interfaces with AG-UI and CopilotKit. In this local demo, try “Show revenue share for East and West,” then select a region to inspect the numbers behind it.",
       tools: "AG-UI · CopilotKit · Agent-generated UI",
       link: [
         "Agentic UI tutorial",

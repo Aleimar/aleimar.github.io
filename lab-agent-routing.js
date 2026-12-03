@@ -1,16 +1,11 @@
 (() => {
   "use strict";
 
-  const sales = [
-    ["West", 335317.7],
-    ["East", 296942.25],
-    ["North", 185133.55],
-    ["South", 143662.7],
-  ];
-  const money = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  });
+  const { money } = window.brightCart;
+  const sales = window.brightCart.sales.map(({ region, revenue }) => [
+    region,
+    revenue,
+  ]);
   const [leader, runnerUp] = sales;
   const guide = { period: "reporting period", metric: "requested metrics" };
   const tasks = [

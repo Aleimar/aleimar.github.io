@@ -316,7 +316,8 @@ h2 span {
   cursor: grabbing;
 }
 .visual-stage:not(.art-ready) canvas {
-  background: url("portfolio-assets/agent-workflow.webp") center/contain no-repeat;
+  background: url("portfolio-assets/agent-workflow.webp") center/contain
+    no-repeat;
 }
 .corner {
   width: 12px;
@@ -878,14 +879,37 @@ h2 {
 }
 
 .route-picker {
-  position:absolute;z-index:2;right:.65rem;top:.32rem;
+  position: absolute;
+  z-index: 2;
+  right: 0.65rem;
+  top: 0.32rem;
 }
 .route-picker select {
-  min-height:32px;max-width:100%;border:1px solid #51445e;border-radius:6px;
-  padding:.22rem .35rem;background:#211a2b;color:#e9dcff;font-size:.78rem;
+  min-height: 32px;
+  max-width: 100%;
+  border: 1px solid #51445e;
+  border-radius: 6px;
+  padding: 0.22rem 0.35rem;
+  background: #211a2b;
+  color: #e9dcff;
+  font-size: 0.78rem;
 }
-@media(max-width:400px){
-  .route-picker{right:.17rem;top:.2rem}
-  .route-picker select{font-size:.71rem;min-height:28px}
-  .stage-caption{left:.34rem}
+@media (max-width: 400px) {
+  .route-picker {
+    right: 0.17rem;
+    top: 0.2rem;
+  }
+  .route-picker select {
+    font-size: 0.71rem;
+    min-height: 28px;
+  }
+  .stage-caption {
+    left: 0.34rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .visual-stage:has(.route-picker:not([hidden])) {
+    aspect-ratio: 1.3;
+  }
 }

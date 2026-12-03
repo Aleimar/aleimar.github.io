@@ -17,7 +17,6 @@
     ["multiagent", "Trace a handoff"],
     ["bio", "Explore bioinformatics"],
     ["sentiment", "Explore neural sentiment analysis"],
-
   ];
   let mode = 0,
     angle = 0,
@@ -328,13 +327,22 @@
   function draw() {
     ctx.clearRect(0, 0, width, height);
     if (mode === 0) {
-      renderAgents({width, height, time: elapsed, yaw: angle, pitch, task: routeSelect.value});
+      renderAgents({
+        width,
+        height,
+        time: elapsed,
+        yaw: angle,
+        pitch,
+        task: routeSelect.value,
+      });
       return;
     }
     const yaw = angle + (mode === 1 ? 0.45 : 0.27);
     const tilt = pitch + (mode === 1 ? -0.72 : -0.16);
-    sinY = Math.sin(yaw); cosY = Math.cos(yaw);
-    sinX = Math.sin(tilt); cosX = Math.cos(tilt);
+    sinY = Math.sin(yaw);
+    cosY = Math.cos(yaw);
+    sinX = Math.sin(tilt);
+    cosX = Math.cos(tilt);
     if (mode === 1) drawKnot();
     else drawNetwork();
   }
@@ -373,7 +381,12 @@
       mode = i;
       routePicker.hidden = i !== 0;
       stageTitle.textContent = i === 0 ? "Agent workflow" : "Generative study";
-      canvas.setAttribute("aria-label", i === 0 ? routeDescription() : "Generative sculpture. Drag or use arrow keys to rotate.");
+      canvas.setAttribute(
+        "aria-label",
+        i === 0
+          ? routeDescription()
+          : "Generative sculpture. Drag or use arrow keys to rotate.",
+      );
       angle = 0;
       pitch = 0;
       buttons.forEach((b, j) =>
@@ -386,8 +399,16 @@
     }),
   );
   function routeDescription() {
-    const workers = {both: "retrieval and SQL", retrieve: "retrieval", query: "SQL"};
-    return "The coordinator routes this request through " + workers[routeSelect.value] + " to compose the report. Drag or use arrow keys to change the view.";
+    const workers = {
+      both: "retrieval and SQL",
+      retrieve: "retrieval",
+      query: "SQL",
+    };
+    return (
+      "The coordinator routes this request through " +
+      workers[routeSelect.value] +
+      " to compose the report. Drag or use arrow keys to change the view."
+    );
   }
   routeSelect.addEventListener("change", () => {
     elapsed = 0;

@@ -275,17 +275,7 @@
     };
   }
 
-  const sales = [
-    { region: "West", revenue: 335317.7, color: "#ac99ff" },
-    { region: "East", revenue: 296942.25, color: "#75e1d6" },
-    { region: "North", revenue: 185133.55, color: "#ffb884" },
-    { region: "South", revenue: 143662.7, color: "#79adff" },
-  ];
-  const total = sales.reduce((sum, s) => sum + s.revenue, 0);
-  const money = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  });
+  const { sales, total, money } = window.brightCart;
   const compact = (n) => "$" + (n / 1000).toFixed(1) + "k";
   const percent = (n) => (n * 100).toFixed(1) + "%";
   const presets = [
