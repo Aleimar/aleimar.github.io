@@ -91,7 +91,9 @@
     ["Refresh owner", "Who verifies the sales report after a refresh?", 5],
   ];
 
-  function graphrag(host) {
+  window.labSamples.graph = { nodes, edges };
+
+  function graphrag(host, initial = 3) {
     host.innerHTML = `<div class="gx-lab">
       <div class="gx-queries" role="group" aria-label="Ask the sample knowledge graph"></div>
       <div class="gx-card">
@@ -267,7 +269,8 @@
     };
     motion.addEventListener("change", motionChange);
     resize();
-    select(3, 0);
+    const query = questions.findIndex(([, , index]) => index === initial);
+    select(initial, query === -1 ? null : query);
     return () => {
       cancelAnimationFrame(animation);
       observer.disconnect();
@@ -352,7 +355,7 @@
     return { rows, view };
   }
 
-  function interactive(host) {
+  function interactive(host, initial = 0) {
     host.innerHTML = `<div class="ix-lab">
       <div class="ix-presets" role="group" aria-label="Example dashboard instructions"></div>
       <form class="ix-prompt"><label class="ix-eyebrow">Dashboard instruction<input class="ix-instruction" maxlength="140" type="text" autocomplete="off" value="Compare revenue by region"></label><button class="ix-compose" type="submit">Build view</button></form>
@@ -364,6 +367,7 @@
       view = root.querySelector(".ix-view");
     const feedback = root.querySelector(".ix-feedback"),
       log = root.querySelector(".ix-trace ol");
+    input.value = presets[initial][1];
     let activeInstruction = input.value;
     let previousInstruction = null;
     const presetButtons = presets.map(([title, command], i) => {
@@ -395,11 +399,11 @@
           row.color + " " + from.toFixed(3) + "% " + value.toFixed(3) + "%"
         );
       });
-      return `<div class="ix-mix"><div class="ix-ring" style="--slices:${stops.join(",")}" aria-hidden="true"><div><span>${compact(sum)}</span><small>selected total</small></div></div><ul class="ix-share-key">${rows.map((row) => `<li><button type="button" data-ix-region="${row.region}" aria-label="Inspect ${row.region}, ${percent(row.revenue / sum)} of selected revenue"><i style="--region:${row.color}"></i><span>${row.region}</span><strong>${percent(row.revenue / sum)}</strong></button></li>`).join("")}</ul></div>`;
+      return `<div class="ix-mix"><div class="ix-ring" style="--slices:${stops.join(",")}" aria-hidden="true"><div><span>${compact(sum)}</span><small>selected total</small></div></div><ul class="ix-share-key">${rows.map((row) => `<li><button type="button" data-ix-region="${row.region}"><i style="--region:${row.color}"></i><span>${row.region}</span><strong>${percent(row.revenue / sum)}</strong></button></li>`).join("")}</ul></div>`;
     }
     function barView(rows) {
       const max = Math.max(...rows.map((r) => r.revenue));
-      return `<ul class="ix-columns" style="--count:${rows.length}" aria-label="2025 regional revenue">${rows.map((row, i) => `<li style="--region:${row.color};--order:${i}"><button type="button" data-ix-region="${row.region}" aria-label="Inspect ${row.region} revenue, ${money.format(row.revenue)}"><span class="ix-rod"><i style="--height:${(100 * row.revenue) / max}%"><span>${compact(row.revenue)}</span></i></span><strong>${row.region}</strong></button></li>`).join("")}</ul>`;
+      return `<ul class="ix-columns" style="--count:${rows.length}" aria-label="2025 regional revenue">${rows.map((row, i) => `<li style="--region:${row.color};--order:${i}"><button type="button" data-ix-region="${row.region}"><span class="ix-rod"><i style="--height:${(100 * row.revenue) / max}%"><span>${compact(row.revenue)}</span></i></span><strong>${row.region}</strong><span class="sr-only">Inspect revenue of ${money.format(row.revenue)}</span></button></li>`).join("")}</ul>`;
     }
     function tableView(rows, sum) {
       return `<table class="ix-table"><caption class="sr-only">Revenue for the selected regions in 2025</caption><thead><tr><th>Region</th><th>Revenue</th><th>Share</th></tr></thead><tbody>${rows.map((row) => `<tr><th scope="row"><button type="button" data-ix-region="${row.region}" aria-label="Inspect ${row.region} revenue"><i style="--region:${row.color}"></i>${row.region}</button></th><td>${money.format(row.revenue)}</td><td>${percent(row.revenue / sum)}</td></tr>`).join("")}</tbody></table>`;

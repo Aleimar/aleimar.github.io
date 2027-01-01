@@ -84,7 +84,7 @@
       title: "Meet the reporting team",
       context: "Multi-agent systems · JPMorganChase",
       description:
-        "I built a reporting workflow with retrieval and SQL specialists. Run the sample brief twice, in parallel and in sequence, to see when the coordinator has enough evidence to write its answer.",
+        "I built a reporting workflow with a retrieval agent and a SQL agent. Run the sample brief in parallel and in sequence to see when the orchestrator agent has enough evidence to write its answer.",
       tools: "Google ADK · RAG · SQL",
     },
     graphrag: {
@@ -111,16 +111,33 @@
 
   const shell = document.querySelector(".experiment");
   const menu = shell.querySelector(".experiment-menu");
-  const host = shell.querySelector(".scene-host");
   const groups = [...document.querySelectorAll("[data-group]")];
-  const source = shell.querySelector(".study-source");
+  const preview = document.querySelector("#quick-study");
+  const gallery = document.querySelector("#gallery");
   let currentGroup, currentStudy, dispose;
   const lastSelected = {};
+
+  function mountStudy(container, id, sample) {
+    const info = studies[id];
+    const story = container.querySelector(".experiment-story");
+    const source = story.querySelector(".study-source");
+    story.querySelector(".eyebrow").textContent = info.context;
+    story.querySelector("h2, h3").textContent = info.title;
+    story.querySelector(".study-description").textContent = info.description;
+    story.querySelector(".study-tools").textContent = info.tools;
+    source.hidden = !info.link;
+    if (info.link) {
+      source.textContent = info.link[0];
+      source.href = info.link[1];
+    }
+    const host = container.querySelector(".scene-host");
+    host.replaceChildren();
+    return window.labScenes[id](host, sample);
+  }
 
   function selectStudy(id) {
     if (id === currentStudy) return;
     if (dispose) dispose();
-    const info = studies[id];
     const group = Object.keys(collections).find((key) =>
       collections[key].includes(id),
     );
@@ -147,18 +164,8 @@
     [...menu.children].forEach((button) =>
       button.setAttribute("aria-pressed", String(button.dataset.study === id)),
     );
-    shell.querySelector("#study-context").textContent = info.context;
-    shell.querySelector("#study-name").textContent = info.title;
-    shell.querySelector(".study-description").textContent = info.description;
-    shell.querySelector(".study-tools").textContent = info.tools;
-    source.hidden = !info.link;
-    if (info.link) {
-      source.textContent = info.link[0];
-      source.href = info.link[1];
-    }
-    host.replaceChildren();
     shell.hidden = false;
-    dispose = window.labScenes[id](host);
+    dispose = mountStudy(shell, id);
   }
   function openStudy(key) {
     if (currentStudy === key) return;
@@ -186,10 +193,45 @@
     const button = e.target.closest("[data-study]");
     if (button) openStudy(button.dataset.study);
   });
+
+  // Feature demos are independent of the full lab. Closing a demo leaves
+  // both the reader's position and their chosen experiment intact.
+  if (preview.showModal) {
+    for (const link of document.querySelectorAll('.feature a[href^="#study-"]')) {
+      link.setAttribute("aria-haspopup", "dialog");
+      link.addEventListener("click", (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+          return;
+        event.preventDefault();
+        const key = link.hash.slice("#study-".length);
+        const sample = link.closest(".feature").dataset.sample;
+        preview.showModal();
+        const release = mountStudy(preview, key, sample === undefined ? undefined : Number(sample));
+        preview.scrollTop = 0;
+        preview.addEventListener("close", () => {
+          release?.();
+          preview.querySelector(".scene-host").replaceChildren();
+        }, { once: true });
+      });
+    }
+    const openGallery = document.querySelector(".gallery-open");
+    openGallery.hidden = false;
+    openGallery.addEventListener("click", () => gallery.showModal());
+    for (const dialog of [preview, gallery]) {
+      dialog.addEventListener("click", (event) => {
+        if (event.target !== dialog) return;
+        const r = dialog.getBoundingClientRect();
+        if (event.clientX < r.left || event.clientX > r.right ||
+            event.clientY < r.top || event.clientY > r.bottom)
+          dialog.close();
+      });
+    }
+  }
   document.querySelector(".figure-label").addEventListener("click", (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();
+    gallery.close();
     const key = event.currentTarget.hash.slice("#study-".length);
     openStudy(key);
     shell.scrollIntoView({ block: "start" });

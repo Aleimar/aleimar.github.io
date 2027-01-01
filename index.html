@@ -1,14 +1,14 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aleimar Villabrille — Interactive AI Portfolio</title>
-  <meta name="description" content="Explore Aleimar Villabrille’s work through twelve interactive studies in bioinformatics, language, computer vision, data engineering, and agentic AI.">
-  <meta name="theme-color" content="#0c0b10">
+  <title>Aleimar Villabrille — Agentic AI Engineer</title>
+  <meta name="description" content="Explore AL Villabrille’s work in agentic AI, interactive reporting, data engineering and machine learning through live visualizations and 12 interactive studies.">
+  <meta name="theme-color" content="#05060c">
   <link rel="canonical" href="https://aleimar.github.io/apvillabrille17/">
-  <meta property="og:title" content="Aleimar Villabrille — Interactive AI Portfolio">
-  <meta property="og:description" content="Explore multi-agent reporting, graph retrieval, and interactive agents in Aleimar’s capability lab.">
+  <meta property="og:title" content="Aleimar Villabrille — Agentic AI Engineer">
+  <meta property="og:description" content="Explore multi-agent reporting, graph retrieval and interactive dashboards with AL Villabrille.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://aleimar.github.io/apvillabrille17/portfolio-assets/portfolio-share.jpg">
   <meta property="og:image:alt" content="Aleimar Villabrille, agentic AI engineer in the Philippines, alongside an illuminated agent routing diagram">
@@ -17,8 +17,15 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.png">
   <link rel="stylesheet" href="portfolio.css">
+  <link rel="stylesheet" href="showcase.css">
   <link rel="stylesheet" href="lab-agent-routing.css">
   <link rel="stylesheet" href="lab-agent-interfaces.css">
+  <noscript>
+    <style>
+      .collections, .launch { display: none }
+      .hero .plot { background-image: var(--swarm-still) }
+    </style>
+  </noscript>
   <script src="agent-engine.js" defer></script>
   <script src="kinetic.js" defer></script>
   <script src="lab-systems.js" defer></script>
@@ -26,71 +33,261 @@
   <script src="lab-agents.js" defer></script>
   <script src="lab-agent-interfaces.js" defer></script>
   <script src="lab-agent-routing.js" defer></script>
+  <script src="points.js" defer></script>
+  <script src="network.js" defer></script>
+  <script src="shapes.js" defer></script>
+  <script src="showcase.js" defer></script>
   <script src="portfolio.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#lab">Skip to the experiments</a>
-  <header class="mast wrap" id="top">
-    <a class="brand" href="#top" aria-label="Aleimar Villabrille, home"><span class="av-mark" aria-hidden="true"><i></i><i></i><i></i></span> Aleimar Villabrille</a>
-    <nav aria-label="Main navigation">
-      <a href="#lab">Lab</a><a href="#about">About</a><a href="#contact">Contact</a>
-      <a class="nav-cv" href="cv.html" target="_blank" rel="noopener" aria-label="CV, opens in a new tab"><span class="page-icon" aria-hidden="true"></span>CV</a>
-    </nav>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5.5 18.5 18 6M6 6h12v12"/></symbol>
+    <symbol id="branches" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v4m-7 4v-4h14v4"/></symbol>
+    <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" href="#top" aria-label="Aleimar Villabrille, home"><span class="av-mark" aria-hidden="true"><i></i><i></i><i></i></span>Aleimar Villabrille</a>
+      <button class="pause-field" type="button" aria-label="Pause animation" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path class="pause-sign" d="M9 6v12m6-12v12"/>
+          <path class="play-sign" d="m8 5 11 7-11 7Z"/>
+        </svg>
+      </button>
+      <button type="button" class="nav-toggle" aria-label="Open menu" aria-controls="navigation" aria-expanded="false" hidden><span></span><span></span></button>
+      <nav id="navigation" aria-label="Main navigation">
+        <a href="#work">Work</a>
+        <a href="#lab">Lab</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a class="nav-cv" href="cv.html" target="_blank" rel="noopener" aria-label="View CV, opens in a new tab">View CV<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+    </div>
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="intro">
-      <div class="hero-grid wrap">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="beacon" aria-hidden="true"></span> Agentic AI engineer <span class="slash">/</span> Philippines</p>
-          <h1 id="intro">AL<br>Villabrille<span>.</span></h1>
-          <p class="lead">I build AI agents that work together to find answers in documents, analyze data, and create interactive reports.</p>
-          <a class="button primary" href="#lab"><span class="tiles-icon" aria-hidden="true"></span>Explore the lab</a>
-        </div>
-        <figure class="artwork" aria-label="Interactive agent workflow and generative sculptures">
-          <div class="visual-stage">
-            <span class="corner tl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
-            <div class="stage-caption"><span class="art-cross" aria-hidden="true">+</span> <span class="stage-title">Agent workflow</span></div>
-            <label class="route-picker"><span class="sr-only">Route a sample request</span><select aria-label="Route a sample request"><option value="both">Compare and explain</option><option value="retrieve">Look up a report</option><option value="query">Analyze revenue</option></select></label>
-            <canvas tabindex="0" role="img" aria-label="A coordinator sends a request to retrieval and SQL agents and combines their results. Drag or use arrow keys to change the view."></canvas>
-            <div class="art-meta"><a class="figure-label" href="#study-multiagent">Trace a handoff</a><span class="drag-hint">Drag to rotate</span></div>
-          </div>
-          <figcaption class="art-controls">
-            <div class="forms" role="group" aria-label="Sculpture forms">
-              <button data-form="agents" aria-pressed="true">Agents</button><button data-form="fold" aria-pressed="false">Fold</button><button data-form="network" aria-pressed="false">Network</button>
-            </div>
-            <button class="motion-toggle" type="button" data-playing="true">Pause motion</button>
-          </figcaption>
-        </figure>
+    <div class="showcase" id="top">
+      <div class="field">
+        <canvas aria-hidden="true"></canvas>
       </div>
-    </section>
+      <div class="features">
+        <section class="feature hero" aria-labelledby="intro" data-shape="network">
+          <div class="plot" role="img" aria-label="Thousands of tiny agents fly together as one flock. Squads break away to work on a job. A red team tests each result, and three judges score it before the squad rejoins the rest."></div>
+          <div class="hero-copy wrap">
+            <h1 id="intro">AL Villabrille<span>.</span></h1>
+            <p class="role">Agentic AI Engineer</p>
+          </div>
+          <div class="hero-foot wrap">
+            <a href="#work"><svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg>Explore my work</a>
+            <p class="hero-hint"><span class="by-click">Click</span><span class="by-tap">Tap</span> anywhere to give the swarm a job</p>
+          </div>
+        </section>
+
+        <section class="feature" id="work" data-shape="agents" aria-labelledby="agents-title">
+          <div class="wrap">
+            <div class="copy">
+              <p class="category">Multi-agent systems</p>
+              <h2 id="agents-title">I build teams of AI agents.</h2>
+              <p>At JPMorganChase, I built an orchestrator agent that combines the findings of two specialists. One searches documentation. The other runs SQL.</p>
+              <a class="launch" href="#study-multiagent">Step through a handoff<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+            </div>
+            <figure class="example">
+              <div class="options" role="group" aria-label="Select a sample request">
+                <button type="button" aria-pressed="true">Combined</button>
+                <button type="button" aria-pressed="false">Sales</button>
+                <button type="button" aria-pressed="false">Procedure</button>
+              </div>
+              <p class="question">Which region led sales, and how do I request the report?</p>
+              <div class="plot">
+                <button type="button" class="node-name orchestrator" data-brief="0" aria-label="Orchestrator Agent, show the combined request">Orchestrator Agent</button>
+                <button type="button" class="node-name retrieval" data-brief="2" aria-label="Retrieval Agent, show the procedure request">Retrieval Agent</button>
+                <button type="button" class="node-name sql" data-brief="1" aria-label="SQL Agent, show the sales request">SQL Agent</button>
+              </div>
+              <figcaption>
+                <div class="result" aria-live="polite">West led with $335,317.70. To request the report, include the reporting period and metrics.</div>
+                <small>BrightCart · Sample data</small>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="feature flip" id="interfaces" data-shape="chart" aria-labelledby="chart-title">
+          <div class="wrap">
+            <div class="copy">
+              <p class="category">Interactive reporting</p>
+              <h2 id="chart-title">One question changes the dashboard.</h2>
+              <p>I’m building a reporting agent with AG-UI and CopilotKit. Ask it to compare sales, then ask for each region’s share.</p>
+              <a class="launch" href="#study-interactive">Write your own prompt<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+            </div>
+            <figure class="example">
+              <div class="options" role="group" aria-label="Choose a dashboard request">
+                <button type="button" aria-pressed="true">Compare revenue</button>
+                <button type="button" aria-pressed="false">Show shares</button>
+              </div>
+              <div class="plot">
+                <div class="total" hidden></div>
+              </div>
+              <figcaption>
+                <div class="result values" aria-live="polite"></div>
+                <small>BrightCart · 2025 sample revenue</small>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="feature" id="graph" data-shape="graph" aria-labelledby="graph-title">
+          <div class="wrap">
+            <div class="copy">
+              <p class="category">Graph retrieval</p>
+              <h2 id="graph-title">Where did that number come from?</h2>
+              <p>I’m exploring GraphRAG with TigerGraph. Select a source to trace a report back to its SQL, tables, or documentation.</p>
+              <a class="launch" href="#study-graphrag">Trace a query<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+            </div>
+            <figure class="example">
+              <div class="plot" role="group" aria-label="Inspect a source in the sample graph"></div>
+              <figcaption>
+                <div class="result" aria-live="polite"></div>
+                <small>Interactive sample graph</small>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="feature flip" id="pipelines" data-shape="pipes" aria-labelledby="pipes-title">
+          <div class="wrap">
+            <div class="copy">
+              <p class="category">Data engineering</p>
+              <h2 id="pipes-title">I size Spark clusters to fit the job.</h2>
+              <p>At Accenture, I used workload data to choose the size of each Amazon EMR cluster. Add worker slots to see how many tasks can run in parallel.</p>
+              <a class="launch" href="#study-data">Size a workload<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+            </div>
+            <figure class="example">
+              <div class="options" role="group" aria-label="Parallel worker slots">
+                <button type="button" aria-pressed="false">2 slots</button>
+                <button type="button" aria-pressed="true">4 slots</button>
+                <button type="button" aria-pressed="false">8 slots</button>
+              </div>
+              <div class="plot"></div>
+              <figcaption>
+                <div class="result" aria-live="polite">24 partitions · 4 slots · 6 rounds</div>
+                <small>Illustrative Spark schedule · Equal-size tasks</small>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="feature" id="operations" data-shape="drift" aria-labelledby="drift-title">
+          <div class="wrap">
+            <div class="copy">
+              <p class="category">Machine learning operations</p>
+              <h2 id="drift-title">I monitor models after launch.</h2>
+              <p>I built Airflow workflows and dashboards at GCash to track more than 70 production models. Compare three weeks of prediction scores.</p>
+              <a class="launch" href="#study-mlops">Inspect the distributions<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+            </div>
+            <figure class="example">
+              <div class="options" role="group" aria-label="Compare a sample monitoring period"></div>
+              <div class="plot">
+                <span class="axis start">Lower scores</span><span class="axis end">Higher scores</span>
+              </div>
+              <figcaption>
+                <div class="result" aria-live="polite"></div>
+                <small>Smoothed illustration of sample score distributions</small>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="feature flip" id="conversation" data-shape="language" aria-labelledby="conversation-title">
+          <div class="wrap">
+            <div class="copy">
+              <p class="category">Conversational AI</p>
+              <h2 id="conversation-title">From a message to a banking task.</h2>
+              <p>I built an early version of ESTA at EastWest Bank. I trained it to recognize what customers wanted and route each request to the right workflow.</p>
+              <a class="launch" href="#study-entities">Try your own request<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+            </div>
+            <figure class="example">
+              <div class="options" role="group" aria-label="Choose a banking request">
+                <button type="button" aria-pressed="true">Statement</button>
+                <button type="button" aria-pressed="false">Dispute</button>
+                <button type="button" aria-pressed="false">Application</button>
+              </div>
+              <p class="question">“Send my credit card statement for June.”</p>
+              <div class="plot"></div>
+              <figcaption>
+                <div class="result" aria-live="polite"></div>
+                <small>Sample intent and entity extraction</small>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="feature" id="words" data-shape="words" aria-labelledby="words-title">
+          <div class="wrap">
+            <div class="copy">
+              <p class="category">Filipino language research</p>
+              <h2 id="words-title">I map the meaning of words.</h2>
+              <p>At UP Mindanao, I trained a neural network to classify sentiment in 9,677 Filipino tweets. Pick a word to find its neighbors in my original plot.</p>
+              <a class="launch" href="#study-research">Explore my word map<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+            </div>
+            <figure class="example">
+              <div class="options" role="group" aria-label="Select a Filipino word"></div>
+              <div class="plot" lang="fil"></div>
+              <figcaption>
+                <div class="result" aria-live="polite"></div>
+                <small>Two-dimensional projection · word2vec</small>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="feature flip" id="simulation" data-shape="fold" aria-labelledby="fold-title">
+          <div class="wrap">
+            <div class="copy">
+              <p class="category">Bioinformatics</p>
+              <h2 id="fold-title">Proteins in motion.</h2>
+              <p>At the Philippine Genome Center, I modeled pairs of integrin proteins and simulated how they move. The lab has the original recordings.</p>
+              <a class="launch" href="#study-bio">Watch my simulations<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+            </div>
+            <figure class="example">
+              <div class="plot" role="img" aria-label="An abstract three-dimensional fold."></div>
+              <figcaption>
+                <div class="result">Drag to rotate the fold</div>
+                <small>Interactive 3D sketch</small>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+      </div>
+    </div>
 
     <section class="lab wrap" id="lab" aria-labelledby="lab-title">
       <div class="lab-heading">
-        <div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> Interactive portfolio</p><h2 id="lab-title">The capability lab<span>.</span></h2></div>
-        <p class="lab-index">12 experiments <span>/</span> 4 collections</p>
+        <div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> 12 experiments &nbsp;/&nbsp; 4 collections</p><h2 id="lab-title">The capability lab<span>.</span></h2></div>
+        <button class="button gallery-open" type="button" aria-haspopup="dialog" aria-controls="gallery" hidden><svg class="icon" aria-hidden="true"><use href="#cube"/></svg>3D playground</button>
       </div>
       <div class="collections" role="group" aria-label="Experiment collections">
         <button type="button" class="collection" data-group="agents" aria-pressed="true"><span class="cover cover-agents" aria-hidden="true"></span><span class="collection-name">Agent systems</span><span class="collection-count">4 studies</span></button>
         <button type="button" class="collection" data-group="systems" aria-pressed="false"><span class="cover cover-systems" aria-hidden="true"></span><span class="collection-name">Data &amp; operations</span><span class="collection-count">2 studies</span></button>
         <button type="button" class="collection" data-group="language" aria-pressed="false"><span class="cover cover-language" aria-hidden="true"></span><span class="collection-name">Language &amp; vision</span><span class="collection-count">4 studies</span></button>
-        <button type="button" class="collection" data-group="research" aria-pressed="false"><span class="cover cover-bio" aria-hidden="false"></span><span class="collection-name">Research &amp; biology</span><span class="collection-count">2 studies</span></button>
+        <button type="button" class="collection" data-group="research" aria-pressed="false"><span class="cover cover-bio" aria-hidden="true"></span><span class="collection-name">Research &amp; biology</span><span class="collection-count">2 studies</span></button>
       </div>
       <div class="experiment" id="experiment" hidden>
         <div class="experiment-menu" role="group" aria-label="Choose an experiment"></div>
         <div class="experiment-body">
           <div class="experiment-story">
             <p class="eyebrow" id="study-context"></p>
-            <h3 id="study-name"></h3>
+            <h3 id="study-name">Let the question choose the tool</h3>
             <p class="study-description"></p>
             <p class="study-tools"></p>
             <a class="study-source text-link" hidden></a>
           </div>
-          <div class="scene-host" role="region" aria-labelledby="study-name"></div>
+          <section class="scene-host" aria-labelledby="study-name"></section>
         </div>
       </div>
       <noscript>
-        <style>.art-controls,.collections,.route-picker,.drag-hint,.figure-label{display:none}</style>
         <p class="static-lab">The lab starts with agentic AI, multi-agent systems, GraphRAG, and interactive agents. It also covers Filipino NLP, molecular dynamics, conversational AI, computer vision, data engineering, and model operations. Enable JavaScript to run the experiments.</p>
         <p><a href="video.mp4">Watch the molecular simulation</a> · <a href="https://aleimar.github.io/AI402ZAgenticUI/">Read the Agentic UI tutorial</a></p>
       </noscript>
@@ -118,6 +315,45 @@
   <footer class="wrap footer" id="contact">
     <div><p class="eyebrow">Get in touch</p><h2>Let’s talk<span>.</span></h2></div>
     <div class="footer-links"><a class="button primary" href="mailto:apvillabrille@alum.up.edu.ph">Email me</a><a class="text-link" href="https://github.com/aleimar">GitHub</a><a class="text-link" href="https://www.linkedin.com/in/apvillabrille/">LinkedIn</a></div>
+    <a class="back-top" href="#top">Back to top<svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></a>
   </footer>
+
+  <dialog class="viewer" id="quick-study" aria-labelledby="preview-title">
+    <form method="dialog" class="viewer-bar">
+      <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#branches"/></svg> Interactive lab</p>
+      <button class="viewer-close" type="submit" autofocus>Back to work<svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button>
+    </form>
+    <div class="experiment-body">
+      <div class="experiment-story">
+        <p class="eyebrow"></p>
+        <h2 id="preview-title">Interactive experiment</h2>
+        <p class="study-description"></p>
+        <p class="study-tools"></p>
+        <a class="study-source text-link" hidden></a>
+      </div>
+      <div class="scene-host"></div>
+    </div>
+  </dialog>
+  <dialog class="viewer" id="gallery" aria-labelledby="gallery-title">
+    <form method="dialog" class="viewer-bar">
+      <h2 id="gallery-title" class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#cube"/></svg> 3D playground</h2>
+      <button class="viewer-close" type="submit" autofocus>Close<svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button>
+    </form>
+    <figure class="artwork" aria-label="Interactive agent workflow and generative sculptures">
+      <div class="visual-stage">
+        <span class="corner tl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+        <div class="stage-caption"><span class="art-cross" aria-hidden="true">+</span> <span class="stage-title">Agent workflow</span></div>
+        <label class="route-picker"><span class="sr-only">Route a sample request</span><select aria-label="Route a sample request"><option value="both">Compare and explain</option><option value="retrieve">Look up a report</option><option value="query">Analyze revenue</option></select></label>
+        <canvas tabindex="0" role="img" aria-label="An orchestrator agent sends a request to retrieval and SQL agents and combines their results. Drag or use arrow keys to change the view."></canvas>
+        <div class="art-meta"><a class="figure-label" href="#study-multiagent">Trace a handoff</a><span class="drag-hint">Drag to rotate</span></div>
+      </div>
+      <figcaption class="art-controls">
+        <div class="forms" role="group" aria-label="Sculpture forms">
+          <button type="button" data-form="agents" aria-pressed="true">Agents</button><button type="button" data-form="fold" aria-pressed="false">Fold</button><button type="button" data-form="network" aria-pressed="false">Network</button>
+        </div>
+        <button class="motion-toggle" type="button" data-playing="true">Pause motion</button>
+      </figcaption>
+    </figure>
+  </dialog>
 </body>
 </html>

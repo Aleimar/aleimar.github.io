@@ -77,7 +77,7 @@
     return { display, controls };
   }
 
-  function presets(controls, choices, onSelect) {
+  function presets(controls, choices, onSelect, initial = 0) {
     const buttons = choices.map((choice, index) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -93,7 +93,7 @@
       );
       onSelect(index);
     }
-    select(0);
+    select(initial);
   }
 
   function sentiment(container) {
@@ -267,13 +267,14 @@
     );
   }
 
-  function entities(container) {
+  const phrases = [
+    "Send my credit card statement for June.",
+    "I want to dispute a debit card charge.",
+    "Can I apply for a credit card?",
+  ];
+  window.labSamples.phrases = phrases;
+  function entities(container, initial = 0) {
     const { display, controls } = start(container, "Load a sample request");
-    const phrases = [
-      "Send my credit card statement for June.",
-      "I want to dispute a debit card charge.",
-      "Can I apply for a credit card?",
-    ];
     display.innerHTML = `
       <form><label class="lg-cap">Try a banking request
           <span class="lg-utterance"><input class="lg-input" type="text" maxlength="140" autocomplete="off" spellcheck="false" placeholder="Ask for a statement, dispute, or application"></span>
@@ -329,7 +330,7 @@
     presets(controls, ["Statement", "Dispute", "Application"], (index) => {
       input.value = phrases[index];
       parse();
-    });
+    }, initial);
     input.addEventListener("input", () => {
       for (const button of controls.children)
         button.setAttribute("aria-pressed", "false");

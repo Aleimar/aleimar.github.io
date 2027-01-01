@@ -10,8 +10,9 @@
     .systems-scene .sys-figure-title strong { font-size: 1rem; color: #f0f4fe; }
     .systems-scene .sys-label, .systems-scene .sys-ticks, .systems-scene .sys-legend, .systems-scene .sys-figure-title small { font: .78rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--sys-faint); }
     .systems-scene .sys-buttons { display: flex; gap: .4rem; flex-wrap: wrap; margin: .5rem 0; }
-    .systems-scene .sys-buttons button { min-height: 2.6rem; padding: .45rem .85rem; }
-    .systems-scene .sys-buttons [aria-pressed="true"] { border-color: var(--sys-a); color: var(--sys-a); }
+    .systems-scene .sys-buttons button { min-height: 2.6rem; padding: .45rem .85rem; background: #161722; border: 1px solid #535266; border-radius: .5rem; }
+    .systems-scene .sys-buttons button:hover { background: #232438; }
+    .systems-scene .sys-buttons [aria-pressed="true"] { border-color: var(--sys-a); color: var(--sys-a); background: #142a2c; }
     .systems-scene :focus-visible { outline: 2px solid var(--sys-a); outline-offset: 3px; }
     .systems-scene .sys-readout { margin: .65rem 0 0; line-height: 1.5; color: #d3dce6; }
     .systems-scene .sys-source { display: inline-block; margin-top: .75rem; color: var(--sys-a); text-underline-offset: .2em; }
@@ -100,7 +101,18 @@
     ["nalang", 0.37, 0.82],
   ];
 
-  function research(host) {
+  function nearestWords(point) {
+    // Convert the plot’s normalized x/y positions back into chart units.
+    const distance = ([, x, y]) =>
+      Math.hypot((x - point[1]) * 0.27, (y - point[2]) * 0.07);
+    return wordPoints
+      .filter((other) => other !== point)
+      .sort((a, b) => distance(a) - distance(b))
+      .slice(0, 2);
+  }
+
+  const focusWords = ["sana", "kaya", "hindi"];
+  function research(host, initial = 0) {
     host.innerHTML = `<div class="lab-tool systems-scene">
       <div class="sys-figure">
         <div class="sys-figure-title"><strong>Word embedding projection</strong><small>2D · Filipino tweets</small></div>
@@ -206,13 +218,7 @@
     function update(index, animate) {
       selected = index;
       const point = wordPoints[selected];
-      // Convert the plot’s normalized x/y positions back into chart units.
-      const distance = ([, x, y]) =>
-        Math.hypot((x - point[1]) * 0.27, (y - point[2]) * 0.07);
-      neighbors = wordPoints
-        .filter((other) => other !== point)
-        .sort((a, b) => distance(a) - distance(b))
-        .slice(0, 2);
+      neighbors = nearestWords(point);
       root.querySelector(".sys-readout").textContent =
         "Near “" +
         point[0] +
@@ -231,8 +237,7 @@
       }
       frame = requestAnimationFrame(advance);
     }
-    const focusWords = ["sana", "kaya", "hindi"];
-    buttons(root, "Select a word", focusWords, 0, (i) => {
+    buttons(root, "Select a word", focusWords, initial, (i) => {
       update(
         wordPoints.findIndex((point) => point[0] === focusWords[i]),
         true,
@@ -289,7 +294,9 @@
     };
   }
 
-  function data(host) {
+  const slotCounts = [2, 4, 8];
+  const samplePartitions = 24;
+  function data(host, initial) {
     host.innerHTML = `<div class="lab-tool systems-scene">
       <div class="sys-range">
         <label>Input partitions <input type="range" min="4" max="32" step="1" value="16"></label>
@@ -305,7 +312,8 @@
     </div>`;
     const root = host.firstElementChild;
     const range = root.querySelector("input");
-    let slots = 4;
+    if (initial !== undefined) range.value = samplePartitions;
+    let slots;
 
     function render() {
       const partitions = Number(range.value);
@@ -346,24 +354,29 @@
     buttons(
       root,
       "Number of worker slots",
-      ["2 slots", "4 slots", "8 slots"],
-      1,
+      slotCounts.map((count) => count + " slots"),
+      initial ?? 1,
       (i) => {
-        slots = [2, 4, 8][i];
+        slots = slotCounts[i];
         render();
       },
     );
     range.addEventListener("input", render);
   }
 
-  function mlops(host) {
+  const baseline = [8, 23, 38, 23, 8];
+  const scoreHistory = [
+    { name: "Week 1", values: [9, 22, 37, 23, 9] },
+    { name: "Week 2", values: [6, 18, 33, 27, 16] },
+    { name: "Week 3", values: [3, 10, 21, 34, 32] },
+  ];
+
+  window.labSamples = {
+    wordPoints, nearestWords, focusWords, baseline, scoreHistory, slotCounts, samplePartitions,
+  };
+
+  function mlops(host, initial = 0) {
     const bins = ["0–.2", ".2–.4", ".4–.6", ".6–.8", ".8–1"];
-    const baseline = [8, 23, 38, 23, 8];
-    const windows = [
-      { name: "Week 1", values: [9, 22, 37, 23, 9] },
-      { name: "Week 2", values: [6, 18, 33, 27, 16] },
-      { name: "Week 3", values: [3, 10, 21, 34, 32] },
-    ];
     host.innerHTML = `<div class="lab-tool systems-scene">
       <div class="sys-figure">
         <div class="sys-figure-title"><strong>Model score distribution</strong><small>Illustrative weekly samples</small></div>
@@ -391,10 +404,10 @@
     buttons(
       root,
       "Monitoring window",
-      windows.map((item) => item.name),
-      0,
+      scoreHistory.map((item) => item.name),
+      initial,
       (index) => {
-        const selected = windows[index];
+        const selected = scoreHistory[index];
         selected.values.forEach((value, i) =>
           bars[i].style.setProperty("--height", value * 2.5 + "%"),
         );
