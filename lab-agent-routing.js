@@ -468,12 +468,13 @@
   const teamTasks = [
     {
       name: "Combined brief",
-      prompt: "How do I request the report, and which region leads?",
+      prompt: "Which region led sales, and how do I request the report?",
       roles: ["guide", "sql"],
     },
-    { name: "Procedure", prompt: tasks[2].prompt, roles: ["guide"] },
     { name: "Revenue", prompt: tasks[0].prompt, roles: ["sql"] },
+    { name: "Procedure", prompt: tasks[2].prompt, roles: ["guide"] },
   ];
+  window.labSamples.teamTasks = teamTasks;
   const handoff = {
     guide:
       "The retrieval specialist finds the fields required by the sample reporting guide.",
@@ -568,7 +569,7 @@
     };
   }
 
-  function multiagent(host) {
+  function multiagent(host, initial = 0) {
     const root = mount(
       host,
       "team",
@@ -582,7 +583,7 @@
       ${playbackMarkup}
     `,
     );
-    let selected = 0,
+    let selected = initial,
       parallel = true,
       beats = [];
     const grid = root.querySelector(".ar-grid");
@@ -654,7 +655,7 @@
         button.textContent = String(i + 1).padStart(2, "0");
         button.setAttribute(
           "aria-label",
-          "Inspect beat " + (i + 1) + ", " + beat.title,
+          "Inspect beat " + button.textContent + ", " + beat.title,
         );
         button.dataset.beat = String(i);
         grid.append(button);
@@ -722,6 +723,7 @@
         score();
         player.seek(0);
       },
+      initial,
     );
     choices(root.querySelector(".ar-modes"), ["Parallel", "Serial"], (i) => {
       parallel = i === 0;

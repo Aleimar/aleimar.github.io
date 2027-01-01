@@ -1,5 +1,5 @@
 /* Three generative studies share a camera. Geometry stays local to the browser. */
-(() => {
+document.querySelector(".gallery-open").addEventListener("click", () => {
   const stage = document.querySelector(".visual-stage");
   const canvas = stage.querySelector("canvas");
   const ctx = canvas.getContext("2d", { alpha: true });
@@ -21,7 +21,7 @@
   let mode = 0,
     angle = 0,
     pitch = 0,
-    spin = !reduced.matches;
+    spin = !reduced.matches && !document.documentElement.classList.contains("still");
   let size = 1,
     width = 1,
     height = 1,
@@ -369,6 +369,7 @@
   function resize() {
     width = canvas.clientWidth;
     height = canvas.clientHeight;
+    if (!width || !height) return;
     const dpr = Math.min(devicePixelRatio || 1, 1.6);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
@@ -464,4 +465,4 @@
   resize();
   stage.classList.add("art-ready");
   sync();
-})();
+}, { once: true });

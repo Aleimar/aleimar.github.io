@@ -1,0 +1,1171 @@
+.symbols {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.icon {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.down {
+  transform: rotate(90deg);
+}
+.up {
+  transform: rotate(-90deg);
+}
+.mast {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  color: white;
+}
+.mast::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(#0007, transparent);
+}
+.mast-inner,
+.brand,
+.mast nav,
+.mast nav a,
+.nav-cv,
+.back-top {
+  display: flex;
+  align-items: center;
+}
+.mast-inner {
+  min-height: calc(var(--header) + 1.25rem);
+  gap: clamp(1.5rem, 3.4vw, 3.4rem);
+}
+.mast a,
+.hero a,
+.back-top {
+  text-decoration: none;
+}
+.brand {
+  gap: 0.85rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  font-size: 1.04rem;
+  margin-right: auto;
+}
+.mast nav {
+  gap: clamp(1.25rem, 2.85vw, 3rem);
+}
+.mast nav a,
+.nav-cv {
+  font-size: 0.945rem;
+  font-weight: 480;
+  min-height: 44px;
+  position: relative;
+  color: #eee;
+}
+.mast nav a[aria-current] {
+  color: white;
+}
+.mast nav a[aria-current]::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  bottom: 0;
+  left: calc(50% - 2px);
+  background: var(--violet);
+  box-shadow: 0 0 8px var(--violet);
+}
+.nav-cv {
+  gap: 0.55rem;
+  padding: 0 1.14rem;
+  border-radius: 50px;
+  border: 1px solid #ffffff4a;
+  background: transparent;
+}
+.nav-cv .icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.mast a:hover,
+.back-top:hover {
+  color: var(--violet);
+}
+.mast.compact::before,
+.mast:has(.nav-toggle[aria-expanded="true"])::before {
+  background: #05060ce6;
+  backdrop-filter: blur(18px);
+}
+.mast.compact .mast-inner {
+  min-height: var(--header);
+}
+.nav-toggle {
+  display: none;
+}
+#lab,
+#about,
+#contact {
+  scroll-margin-top: var(--header);
+}
+
+/* The lab can also be opened in place from any chapter. */
+.gallery-open {
+  color: #e5deff;
+  border: 1px solid #b29aff70;
+  background: #b29aff0f;
+}
+.gallery-open:hover {
+  background: #b29aff24;
+}
+html:has(.viewer[open]) {
+  overflow: hidden;
+}
+.viewer {
+  width: min(94%, 74rem);
+  max-width: none;
+  max-height: 90vh;
+  max-height: 90dvh;
+  padding: 0;
+  background: #11121c;
+  border: 1px solid #a89dca50;
+  border-radius: 20px;
+  color: var(--text);
+  overscroll-behavior: contain;
+  box-shadow: 0 30px 100px #02061777;
+}
+.viewer::backdrop {
+  background: #020315c2;
+  backdrop-filter: blur(10px);
+}
+.viewer-bar {
+  padding: 0.65rem clamp(1rem, 3.3vw, 3.1rem);
+  display: flex;
+  justify-content: space-between;
+  gap: 0.55rem;
+  align-items: center;
+  background: #161726;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.viewer .eyebrow .icon {
+  color: var(--violet);
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.viewer-close {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  min-height: 42px;
+  font-size: 0.9rem;
+}
+.viewer-close:hover {
+  color: var(--violet);
+}
+.viewer-close .icon {
+  width: 22px;
+  height: 22px;
+}
+#gallery {
+  width: min(94%, 58rem);
+}
+.artwork {
+  padding: clamp(0.8rem, 3vw, 2rem);
+}
+.back-top {
+  justify-content: center;
+  font-size: 0.9rem;
+  color: #b7b3c8;
+  min-height: 44px;
+  margin-bottom: 0.3rem;
+}
+
+@media (max-width: 780px) {
+  html {
+    --header: 4.1rem;
+  }
+  .mast-inner {
+    min-height: var(--header);
+    gap: 0.83rem;
+  }
+  .brand {
+    gap: 0.69rem;
+    font-size: 0.93rem;
+  }
+  .nav-cv {
+    font-size: 0.8rem;
+    min-height: 36px;
+    gap: 0.35rem;
+    padding-inline: 0.9rem;
+  }
+  .nav-cv .icon {
+    height: 15px;
+    width: 15px;
+  }
+  .nav-toggle {
+    order: 1;
+    background: none;
+    border: 0;
+    padding: 0;
+    display: flex;
+    width: 42px;
+    height: 44px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-right: -0.7rem;
+  }
+  .nav-toggle span {
+    width: 21px;
+    height: 1.5px;
+    background: white;
+    border-radius: 2px;
+  }
+  .nav-toggle[aria-expanded="true"] span:first-child {
+    transform: translateY(3.75px) rotate(45deg);
+  }
+  .nav-toggle[aria-expanded="true"] span:last-child {
+    transform: translateY(-3.75px) rotate(-45deg);
+  }
+  .mast nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 0.75rem var(--pad) 1.4rem;
+    background: #080912fa;
+    box-shadow: 0 15px 24px #05051024;
+  }
+  .mast:has(.nav-toggle[aria-expanded="true"]) nav {
+    display: block;
+  }
+  .mast nav a {
+    min-height: 52px;
+    font-size: 1.03rem;
+    border-bottom: 1px solid #e1daff26;
+  }
+  .mast nav a[aria-current]::after {
+    top: 50%;
+    left: auto;
+    right: 0.4rem;
+  }
+  .mast:has(.nav-toggle[hidden]) {
+    position: absolute;
+  }
+  .mast:has(.nav-toggle[hidden]) nav {
+    display: flex;
+    justify-content: space-between;
+    padding-block: 0;
+    background: none;
+    gap: 0.5rem;
+  }
+  .mast:has(.nav-toggle[hidden]) nav a {
+    min-height: 40px;
+    border: 0;
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 520px) {
+  .gallery-open {
+    min-height: 42px;
+    padding: 0.65rem 1rem;
+    font-size: 0.875rem;
+  }
+  .viewer,
+  #gallery {
+    width: calc(100% - 1.1rem);
+    max-height: 94dvh;
+    border-radius: 15px;
+  }
+  .viewer-bar {
+    padding: 0.5rem 1rem;
+  }
+  .viewer-bar .eyebrow {
+    font-size: 0.67rem;
+    gap: 0.48rem;
+  }
+  .viewer-close {
+    font-size: 0.83rem;
+    gap: 0.28rem;
+  }
+  .viewer-close .icon {
+    width: 18px;
+  }
+  .viewer .experiment-body {
+    gap: 1rem;
+    padding: 1rem;
+  }
+  .viewer .study-description {
+    font-size: 0.92rem;
+    line-height: 1.48;
+  }
+  .viewer .study-tools {
+    font-size: 0.72rem;
+  }
+}
+
+/* The particle field sticks behind normal page content. The two layers
+   occupy the same grid cell so the field stops at the end of the last demo. */
+.showcase {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--bg);
+}
+.field,
+.features {
+  grid-area: 1 / 1;
+}
+.field {
+  position: sticky;
+  align-self: start;
+  z-index: -1;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+.field canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.feature {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--header) + 2rem) 0 5rem;
+}
+.feature:not(.hero) .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 0.89fr) minmax(0, 1.11fr);
+  gap: clamp(2rem, 5vw, 6rem);
+  align-items: center;
+}
+.feature.flip .wrap {
+  grid-template-columns: minmax(0, 1.11fr) minmax(0, 0.89fr);
+}
+.flip .example {
+  grid-column: 1;
+  grid-row: 1;
+}
+.hero h1 span,
+.category {
+  color: var(--violet);
+}
+.plot[tabindex] {
+  cursor: grab;
+  touch-action: pan-y;
+  border-radius: 2rem;
+}
+.plot:focus-visible {
+  outline: 1px solid var(--violet);
+  outline-offset: 3px;
+}
+.plot[tabindex]:active {
+  cursor: grabbing;
+}
+.hero .hero-foot {
+  position: absolute;
+  inset: auto 0 var(--foot);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  letter-spacing: -0.012em;
+}
+.hero-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 1rem;
+  min-height: 44px;
+  color: #ececec;
+}
+.hero-foot a:hover {
+  color: white;
+}
+.pause-field {
+  display: grid;
+  position: fixed;
+  z-index: 4;
+  bottom: var(--foot);
+  right: max(var(--pad), (100vw - 82rem) / 2);
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: #090909a8;
+  border: 1px solid #ffffff42;
+  color: white;
+  pointer-events: auto;
+}
+.pause-field:hover {
+  background: #252529;
+}
+.pause-field .icon {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2.5;
+}
+.play-sign {
+  stroke: none;
+  fill: currentColor;
+}
+.pause-field:not([data-paused]) .play-sign,
+.pause-field[data-paused] .pause-sign {
+  display: none;
+}
+.category {
+  font-size: 0.96rem;
+  line-height: 1.5;
+  font-weight: 540;
+  letter-spacing: -0.012em;
+}
+.copy h2 {
+  font-size: clamp(2.7rem, 4.28vw, 4.35rem);
+  line-height: 1.04;
+  font-weight: 505;
+  letter-spacing: -0.056em;
+  margin: 0.37em 0 0.45em -0.038em;
+  text-wrap: balance;
+}
+.copy p:not(.category) {
+  color: #bababc;
+  max-width: 28em;
+  text-wrap: pretty;
+  font-size: clamp(1.02rem, 1.32vw, 1.22rem);
+  line-height: 1.55;
+  letter-spacing: -0.02em;
+}
+.launch {
+  width: fit-content;
+  display: inline-flex;
+  gap: 0.54rem;
+  align-items: center;
+  font-size: 0.96rem;
+  min-height: 44px;
+  font-weight: 520;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  margin-top: 1.25rem;
+  padding: 0.65rem 1.12rem 0.65rem 1.22rem;
+  border: 1px solid #ffffff45;
+  border-radius: 50px;
+  background: #0009;
+}
+.launch:hover {
+  background: #fafafa;
+  color: black;
+}
+.launch .icon {
+  width: 1.12rem;
+  height: 1.12rem;
+}
+.example {
+  text-align: center;
+  color: white;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  row-gap: 1.4rem;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+}
+.example .plot {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  aspect-ratio: 1.72;
+  max-height: min(44svh, 26rem);
+  min-height: 14rem;
+}
+#simulation .plot {
+  aspect-ratio: 1.25;
+  max-height: 55svh;
+}
+#graph .plot {
+  aspect-ratio: 1.48;
+}
+#conversation .plot {
+  aspect-ratio: 2.45;
+  min-height: 11rem;
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.1rem;
+  border-radius: 2rem;
+  padding: 0.25rem;
+  background: #151517;
+}
+.options button {
+  min-height: 37px;
+  padding: 0.38rem 1rem;
+  border: 0;
+  color: #b8b8be;
+  font-size: 0.87rem;
+  letter-spacing: -0.01em;
+  background: transparent;
+  border-radius: 99px;
+}
+.options button[aria-pressed="true"] {
+  background: #38383c;
+  color: #fff;
+}
+.options button:hover {
+  color: white;
+}
+.question {
+  font-size: clamp(1.2rem, 1.67vw, 1.54rem);
+  letter-spacing: -0.026em;
+  max-width: 21em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.example figcaption {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+}
+.example .result {
+  font-size: clamp(1rem, 1.17vw, 1.16rem);
+  max-width: 30em;
+  color: #ececf1;
+  line-height: 1.48;
+  text-wrap: balance;
+}
+.example small {
+  font-size: 0.8rem;
+  color: #aaaaba;
+}
+.node-name,
+.vertex,
+.word-label,
+.axis {
+  position: absolute;
+  padding: 0.4em 0.5em;
+  color: #eeeef4;
+  line-height: 1.2;
+  white-space: nowrap;
+  letter-spacing: -0.013em;
+  font-size: clamp(0.82rem, 1.07vw, 1rem);
+  text-shadow:
+    0 1px 6px #000,
+    0 0 16px #000;
+}
+.node-name {
+  transform: translateX(-50%);
+}
+.coordinator {
+  color: #c2abff;
+  left: 50%;
+  top: 41%;
+}
+.retrieval {
+  top: 85%;
+  left: 19%;
+  color: #a0ebd4;
+}
+.sql {
+  top: 85%;
+  left: 81%;
+  color: #8fbdff;
+}
+.node-name.idle {
+  color: #949497;
+}
+.vertex {
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: 0;
+  border-radius: 0.6rem;
+  padding: 0.7rem 0.3rem;
+  min-width: 44px;
+  min-height: 44px;
+}
+.vertex:hover,
+.vertex[aria-pressed="true"] {
+  color: var(--cyan);
+}
+.vertex::before {
+  content: "";
+  position: absolute;
+  inset: -3.6rem 0 0;
+}
+.total {
+  display: grid;
+  align-content: center;
+  position: absolute;
+  inset: 0;
+  line-height: 1.18;
+  color: white;
+  font-size: clamp(1.5rem, 3vw, 2.8rem);
+  letter-spacing: -0.05em;
+}
+.total small {
+  margin-top: 0.4rem;
+  letter-spacing: 0;
+}
+.example .values {
+  width: 100%;
+  max-width: none;
+  display: flex;
+  justify-content: space-around;
+  gap: 0.4rem;
+}
+.values span {
+  display: grid;
+  gap: 0.18rem;
+  font-style: normal;
+  min-width: 20%;
+  color: #c9c9ce;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+.values strong {
+  color: var(--region, #fff);
+  font-size: clamp(1.12rem, 1.7vw, 1.55rem);
+  font-weight: 500;
+  letter-spacing: -0.023em;
+}
+.word-label {
+  transform: translate(-50%, -50%);
+  background: #07070bcc;
+  border-radius: 1.6rem;
+  box-shadow: 0 0 16px #000;
+  color: #a0f3d7;
+  font-size: clamp(1rem, 1.52vw, 1.25rem);
+}
+
+.axis {
+  bottom: 0;
+  color: #aaa;
+  font-size: 0.82rem;
+}
+.axis.start {
+  left: 0;
+}
+.axis.end {
+  right: 0;
+}
+.example b {
+  font-weight: 550;
+  color: #9debd8;
+}
+.example .ref {
+  color: #bfabff;
+}
+.example {
+  opacity: var(--labels, 1);
+}
+[data-away] .example,
+.hero[data-faded] .hero-foot {
+  pointer-events: none;
+}
+.example:has(:focus-visible) {
+  opacity: 1;
+}
+html.still {
+  scroll-behavior: auto;
+}
+
+/* Reserve space for answers of different lengths when switching inputs. */
+.question,
+#graph .result,
+#work .result {
+  min-height: 2lh;
+  align-content: center;
+}
+
+@media (max-width: 1100px) {
+  .copy h2 {
+    font-size: clamp(2.32rem, 4.3vw, 3rem);
+  }
+  .vertex {
+    font-size: 0.78rem;
+  }
+  .example {
+    row-gap: 1.2rem;
+  }
+}
+@media (max-width: 780px), (max-aspect-ratio: 4/5) {
+  .feature:not(.hero) {
+    padding: calc(var(--header) + 1.2rem) 0 min(8svh, 5rem);
+  }
+  .feature:not(.hero) .wrap {
+    max-width: 35rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.5rem, 6svh, 4.5rem);
+  }
+  .flip .example {
+    grid-row: auto;
+    grid-column: auto;
+  }
+  .copy h2 {
+    font-size: clamp(2.28rem, 10.65vw, 3.65rem);
+    margin-block: 0.32em 0.4em;
+  }
+  .category {
+    font-size: 0.91rem;
+  }
+  .copy p:not(.category) {
+    font-size: clamp(1rem, 4.15vw, 1.18rem);
+    line-height: 1.5;
+  }
+  .launch {
+    margin-top: 1rem;
+    min-height: 42px;
+    font-size: 0.9rem;
+    padding: 0.62rem 1rem;
+  }
+  .example {
+    row-gap: 1rem;
+  }
+  .example .plot {
+    min-height: 12rem;
+    aspect-ratio: 1.59;
+  }
+  #graph .plot {
+    aspect-ratio: 1.32;
+    min-height: 14rem;
+  }
+  #simulation .plot {
+    aspect-ratio: 1.1;
+  }
+  #conversation .plot {
+    min-height: 8.5rem;
+  }
+  .options button {
+    padding: 0.4rem clamp(0.7rem, 3.5vw, 1.2rem);
+    min-height: 38px;
+    font-size: 0.84rem;
+  }
+  .question {
+    font-size: 1.17rem;
+  }
+  .example .result {
+    font-size: 0.97rem;
+  }
+  .example small {
+    font-size: 0.76rem;
+  }
+  .values span {
+    font-size: 0.81rem;
+  }
+  .values strong {
+    font-size: clamp(0.98rem, 4.5vw, 1.24rem);
+  }
+  .vertex,
+  .axis {
+    font-size: 0.735rem;
+    padding: 0.22rem;
+  }
+  .vertex::before {
+    top: -1.65rem;
+  }
+  .total {
+    font-size: 1.55rem;
+  }
+  .example .total small {
+    margin-top: 0.16rem;
+    font-size: 0.71rem;
+  }
+  #work .result {
+    min-height: 3lh;
+  }
+  .word-label {
+    font-size: 0.95rem;
+  }
+}
+@media (max-width: 780px) {
+  .mast .pause-field {
+    position: static;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .pause-field .icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+@media (max-width: 400px) {
+  .mast-inner {
+    gap: 0.55rem;
+  }
+  .brand {
+    font-size: 0.84rem;
+    gap: 0.43rem;
+  }
+  .mast .nav-cv {
+    padding-inline: 0.72rem;
+  }
+  .mast .nav-toggle {
+    width: 38px;
+    margin-right: -0.52rem;
+  }
+  .options button {
+    padding-inline: 0.66rem;
+    font-size: 0.81rem;
+  }
+  .vertex {
+    white-space: normal;
+    padding: 0;
+    width: 4.22rem;
+    line-height: 1.06;
+  }
+}
+@media (max-width: 355px) {
+  .mast .brand .av-mark {
+    display: none;
+  }
+  .values strong {
+    font-size: 0.93rem;
+  }
+  .options button {
+    padding-inline: 0.57rem;
+  }
+}
+/* The controls scroll with their example. Clear the center of the page
+   while the particles move between the two examples. */
+.hero-foot {
+  opacity: var(--hint, 1);
+}
+.hero-foot:has(:focus-visible) {
+  opacity: 1;
+}
+#words .result {
+  min-height: 2lh;
+  align-content: center;
+}
+#words .result span {
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .launch,
+  .launch .icon,
+  .nav-cv,
+  .options button,
+  .vertex,
+  .pause-field {
+    transition:
+      color 180ms,
+      background-color 180ms,
+      transform 180ms;
+  }
+  .launch:hover .icon {
+    transform: translate(2px, -2px);
+  }
+  .nav-cv:hover {
+    background: #ffffff12;
+  }
+}
+
+/* The signal diagram lives across the full opening viewport. */
+.hero {
+  padding: 0;
+  display: block;
+  isolation: isolate;
+}
+.hero .plot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--labels, 1);
+}
+.hero .plot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #8f90be53 0.55px, transparent 0.9px) center / 24px 24px,
+    radial-gradient(ellipse at 52% 59%, #11133f60, transparent 66%);
+  mask-image: radial-gradient(ellipse 69% 48% at 58% 58%, #000, transparent);
+}
+.hero-copy {
+  position: absolute;
+  inset: clamp(4.8rem, 16svh, 14rem) 0 auto;
+  display: block;
+  pointer-events: none;
+}
+.hero h1 {
+  font-size: min(8.7vw, 14.5svh, 9.1rem);
+  font-weight: 535;
+  line-height: 1.06;
+  letter-spacing: -0.061em;
+  margin-left: -0.035em;
+  text-align: left;
+}
+.hero .role {
+  line-height: 1.1;
+  margin-top: 0.62em;
+  font-size: clamp(1.2rem, 2.1vw, 2rem);
+  letter-spacing: -0.035em;
+  font-weight: 440;
+  color: #c6c4d4;
+}
+
+.hero-foot .down {
+  width: 42px;
+  height: 42px;
+  padding: 0.7rem;
+  border: 1px solid #ffffff55;
+  border-radius: 50%;
+}
+.signal {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 0.7rem;
+  margin-right: 5rem;
+  font-size: 0.91rem;
+  letter-spacing: -0.012em;
+  color: #c4c3cf;
+}
+.signal-mark {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pulse);
+  box-shadow: 0 0 12px var(--pulse);
+}
+.wiring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.unit {
+  display: grid;
+  position: absolute;
+  align-items: center;
+  justify-items: center;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  aspect-ratio: 1.55;
+  border: 0;
+  background: none;
+}
+.unit svg {
+  position: absolute;
+  width: 131%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.unit-name {
+  position: absolute;
+  white-space: nowrap;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-size: clamp(0.82rem, 1.1vw, 1.1rem);
+  color: color-mix(in srgb, var(--tint) 66%, white);
+  text-shadow:
+    0 1px 6px var(--bg),
+    0 0 18px var(--bg);
+  bottom: calc(-0.9em - 27%);
+}
+.unit[data-label="above"] .unit-name {
+  bottom: auto;
+  top: calc(-1.1em - 30%);
+}
+.unit:is(:hover, [aria-pressed="true"]) .unit-name {
+  color: #fff;
+}
+.unit:focus-visible {
+  outline-offset: 6px;
+  border-radius: 0.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .unit .core {
+    transition: transform 0.35s cubic-bezier(0.22, 0.7, 0.19, 1);
+  }
+}
+.unit:hover .core,
+.unit[aria-pressed="true"] .core {
+  transform: translateY(-7px);
+}
+.hero[data-away] .plot {
+  pointer-events: none;
+}
+.unit[data-label="left"] .unit-name {
+  bottom: auto;
+  right: 116%;
+}
+.unit[data-label="right"] .unit-name {
+  bottom: auto;
+  left: 116%;
+}
+@media (max-width: 759px) and (orientation: portrait), (max-aspect-ratio: 8/9) {
+  .hero-copy {
+    top: clamp(4.8rem, 13.6svh, 10rem);
+  }
+  .hero h1 {
+    font-size: min(15vw, 9.45svh);
+    line-height: 1.04;
+  }
+  .hero .role {
+    font-size: clamp(1.04rem, 4.98vw, 2.03rem);
+    margin-top: max(0.49em, min(2.65vw, 1.8svh));
+  }
+  .hero .hero-foot {
+    flex-direction: column-reverse;
+    align-items: start;
+    gap: 1rem;
+    bottom: max(1.45rem, 3svh);
+  }
+  .unit-name {
+    font-size: clamp(0.74rem, 3.19vw, 0.95rem);
+  }
+  .unit[data-label="above"] .unit-name {
+    top: calc(-1.05em - 25%);
+  }
+  .signal {
+    font-size: clamp(0.8rem, 3.45vw, 0.92rem);
+    margin: 0;
+    min-height: 1.5em;
+    max-width: 25em;
+  }
+  .hero-foot a {
+    white-space: nowrap;
+    font-size: 0.9rem;
+    gap: 0.65rem;
+  }
+  .hero-foot .down {
+    height: 33px;
+    width: 33px;
+    padding: 0.47rem;
+  }
+}
+
+.brand,
+.nav-cv,
+.hero-foot a {
+  white-space: nowrap;
+}
+@media (max-width: 355px) {
+  .nav-cv .icon {
+    display: none;
+  }
+  .hero .hero-foot {
+    gap: 0.46rem;
+    bottom: 1rem;
+  }
+}
+@media (max-height: 590px) and (orientation: landscape) {
+  html {
+    --header: 3.5rem;
+  }
+  .mast-inner {
+    min-height: var(--header);
+  }
+  .hero-copy {
+    top: max(3.6rem, 14svh);
+  }
+  .hero .role {
+    font-size: clamp(0.92rem, 4.2svh, 1.24rem);
+    margin-top: 0.67em;
+  }
+  .hero .hero-foot {
+    bottom: 0.3rem;
+  }
+  .hero-foot a {
+    font-size: 0.83rem;
+    gap: 0.7rem;
+  }
+  .signal {
+    font-size: 0.8rem;
+  }
+  .hero-foot .down {
+    width: 30px;
+    height: 30px;
+    padding: 0.42rem;
+  }
+  .mast .pause-field {
+    bottom: 0.36rem;
+  }
+  .unit-name {
+    font-size: 0.74rem;
+  }
+}
+@media (max-width: 780px) and (orientation: landscape) {
+  .signal {
+    margin-right: 0;
+  }
+}
+
+/* Without scripting or canvas the original workflow diagram takes over. */
+.showcase:not(.ready) :is(.field, .example, .signal) {
+  display: none;
+}
+.showcase:not(.ready) .hero .plot {
+  top: 35%;
+  height: 54%;
+  background: center / contain no-repeat url("portfolio-assets/agent-workflow.webp");
+}
+.showcase:not(.ready) .feature:not(.hero) {
+  min-height: 0;
+  padding: 3.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.showcase:not(.ready) .feature:not(.hero) .wrap {
+  display: block;
+  max-width: 55rem;
+}
+.showcase:not(.ready) .hero-foot {
+  justify-content: center;
+}
+@media (min-width: 781px) {
+  .mast.compact .pause-field {
+    width: 36px;
+    height: 36px;
+    right: max(0.5rem, (var(--pad) - 36px) / 2);
+  }
+}
+
+@media (max-width: 780px) {
+  .showcase:not(.ready) .hero-copy {
+    top: max(7.6rem, 14svh);
+  }
+  .showcase:not(.ready) .hero .plot {
+    top: 40%;
+    height: 47%;
+  }
+}
+@media (max-width: 780px) and (max-height: 520px) {
+  .showcase:not(.ready) .hero {
+    min-height: 34rem;
+  }
+}
