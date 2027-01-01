@@ -404,6 +404,31 @@ html:has(.viewer[open]) {
 .hero-foot a:hover {
   color: white;
 }
+/* Leave the strip around the link open, so the flock can be reached there. */
+.hero-foot {
+  pointer-events: none;
+}
+.hero:not([data-faded]) .hero-foot a {
+  pointer-events: auto;
+}
+.hero-hint {
+  margin-right: 4rem;
+  color: #aaa8b8;
+  font-size: 0.9rem;
+}
+.by-tap,
+.still .hero-hint,
+.showcase:not(.ready) .hero-hint {
+  display: none;
+}
+@media (hover: none) {
+  .by-tap {
+    display: inline;
+  }
+  .by-click {
+    display: none;
+  }
+}
 .pause-field {
   display: grid;
   position: fixed;
@@ -696,6 +721,13 @@ html:has(.viewer[open]) {
 .example .ref {
   color: #bfabff;
 }
+/* Match the GCash blues of the two score distributions. */
+#operations .ref {
+  color: #4f86ff;
+}
+#operations .result b {
+  color: #8fcbff;
+}
 .example {
   opacity: var(--labels, 1);
 }
@@ -909,21 +941,48 @@ html.still {
   isolation: isolate;
 }
 .hero .plot {
+  cursor: crosshair;
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   opacity: var(--labels, 1);
 }
-.hero .plot::before {
-  content: "";
+.job {
   position: absolute;
-  inset: 0;
+  transform: translateX(-50%);
+  color: #d9d7e4;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px #05060c,
+    0 0 7px #05060c,
+    0 0 14px #05060c;
+  opacity: 0;
   pointer-events: none;
-  background:
-    radial-gradient(circle, #8f90be53 0.55px, transparent 0.9px) center / 24px 24px,
-    radial-gradient(ellipse at 52% 59%, #11133f24, transparent 66%);
-  mask-image: radial-gradient(ellipse 69% 48% at 58% 58%, #000, transparent);
+}
+.job small {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #aaa8b8;
+  font-size: 0.75rem;
+}
+.job[data-stage="raid"] small {
+  color: #ff8288;
+}
+.job[data-stage="judges"] small,
+.job[data-stage="revise"] small {
+  color: #f6d494;
+}
+.job[data-stage="passed"] small {
+  color: var(--cyan);
+}
+.job[data-stage="passed"] small::after {
+  content: " ✓";
 }
 .hero-copy {
   position: absolute;
@@ -980,6 +1039,10 @@ html.still {
     white-space: nowrap;
     font-size: 0.9rem;
     gap: 0.65rem;
+  }
+  .hero-hint {
+    margin: 0;
+    font-size: 0.84rem;
   }
   .hero-foot .down {
     height: 33px;

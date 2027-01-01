@@ -19,6 +19,8 @@ function createShapes(count, samples) {
   // EastWest Bank Philippines. Let the lime signal run between the
   // purple and magenta voices for every banking request.
   const eastwest = ["#542785", "#d5e04d", "#b2006f"].map(rgb);
+  // The three blues of the GCash logo, from deep to light.
+  const gcash = ["#002cb8", "#007cff", "#6fbaf7"].map(rgb);
   const fractions = sales.map(
     (_, i) => sales.slice(0, i).reduce((sum, row) => sum + row.revenue, 0) / total,
   );
@@ -239,6 +241,7 @@ function createShapes(count, samples) {
     return mix(values[i] || 0, values[i + 1] || 0, x) / 40;
   }
   function drift() {
+    const [deep, bright, light] = gcash;
     const scores = scoreHistory[state.choice].values;
     for (const p of packets) {
       const reference = p.i % 2;
@@ -252,8 +255,9 @@ function createShapes(count, samples) {
         w * x,
         h * y,
         0.61 + 0.52 * p.size,
-        reference ? violet : mint,
-        (0.69 + 0.4 * shine) * (1.05 - z * 0.85),
+        // The reference stays deep. Light runs along the selected week.
+        reference ? deep : p.c < 0.36 ? bright : light,
+        (0.69 + 0.4 * shine) * (1.05 - z * 0.85) * (reference ? 1.75 : 1),
       );
     }
   }

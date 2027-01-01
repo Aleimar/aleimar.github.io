@@ -39,11 +39,8 @@ function createPointRenderer(canvas, refresh) {
     draw(points, count) {
       backend?.draw(points, count);
     },
-    loadAtlas(sheet) {
-      backend?.loadAtlas?.(sheet);
-    },
-    drawOverlay(vertices, split, offset) {
-      backend?.drawOverlay?.(vertices, split, offset);
+    drawDarts(vertices, count) {
+      backend?.drawDarts(vertices, count);
     },
   };
 }
@@ -73,12 +70,11 @@ function webGLRenderer(canvas) {
     attribute vec3 position;
     attribute vec4 pigment;
     uniform vec3 screen;
-    uniform float offset;
     varying vec4 color;
     varying float across;
     varying float scale;
     void main() {
-      vec2 point = (2. * (position.xy + vec2(0., offset)) / screen.xy - 1.) * vec2(1.,-1.);
+      vec2 point = (2. * position.xy / screen.xy - 1.) * vec2(1.,-1.);
       float size = position.z * screen.z;
       gl_Position = vec4(point, 0., 1.);
       gl_PointSize = max(1., size + 1.);
@@ -92,21 +88,14 @@ function webGLRenderer(canvas) {
     gl.FRAGMENT_SHADER,
     `
     precision mediump float;
-    uniform sampler2D atlas;
-    uniform int pass;
+    uniform bool dart;
     varying vec4 color;
     varying float across;
     varying float scale;
     void main() {
-      // Render just two additional strips at the entrance. Soft lines add
-      // light, and the premultiplied sprites occlude the lines behind them.
-      if (pass == 1) {
-        float intensity = (1. - abs(across)) * color.a;
-        gl_FragColor = vec4(color.rgb * intensity, 0.);
-        return;
-      }
-      if (pass == 2) {
-        gl_FragColor = texture2D(atlas, color.xy, -.65) * color.a;
+      // The opening also draws every agent as a dart with soft sides.
+      if (dart) {
+        gl_FragColor = vec4(color.rgb * (1. - abs(across)) * color.a, 1.);
         return;
       }
       vec2 p = abs(gl_PointCoord - .5) * scale;
@@ -130,35 +119,32 @@ function webGLRenderer(canvas) {
     gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 28, offset);
   }
   const screen = gl.getUniformLocation(program, "screen");
-  const pass = gl.getUniformLocation(program, "pass");
-  const offsetY = gl.getUniformLocation(program, "offset");
+  const dart = gl.getUniformLocation(program, "dart");
   gl.enable(gl.BLEND);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.blendFunc(gl.ONE, gl.ONE);
+  let capacity = 0;
   gl.clearColor(0.021, 0.025, 0.047, 1);
   return {
     resize(w, h, dpr) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform3f(screen, w, h, dpr);
     },
-    loadAtlas(sheet) {
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    },
-    drawOverlay(vertices, split, offset) {
-      gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
-      gl.uniform1f(offsetY, offset);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.uniform1i(pass, 1);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, split);
-      gl.uniform1i(pass, 2);
-      gl.drawArrays(gl.TRIANGLE_STRIP, split, vertices.length / 7 - split);
+    // Two triangles share an edge, so four vertices make a dart or a line.
+    drawDarts(vertices, count) {
+      if (count > capacity) {
+        capacity = vertices.length / 28;
+        const indices = new Uint16Array(capacity * 6);
+        for (let i = 0; i < capacity; i++)
+          indices.set([0, 1, 2, 0, 1, 3].map((k) => i * 4 + k), i * 6);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+      }
+      gl.uniform1i(dart, 1);
+      gl.bufferData(gl.ARRAY_BUFFER, vertices.subarray(0, count * 28), gl.DYNAMIC_DRAW);
+      gl.drawElements(gl.TRIANGLES, count * 6, gl.UNSIGNED_SHORT, 0);
     },
     draw(points, count) {
-      gl.uniform1i(pass, 0);
-      gl.uniform1f(offsetY, 0);
-      gl.blendFunc(gl.ONE, gl.ONE);
+      gl.uniform1i(dart, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.bufferData(gl.ARRAY_BUFFER, points.subarray(0, count * 7), gl.DYNAMIC_DRAW);
       gl.drawArrays(gl.POINTS, 0, count);
@@ -195,6 +181,20 @@ function softwareRenderer(canvas) {
         );
         ctx.globalAlpha = Math.min(1, points[i + 6]);
         ctx.fillRect(points[i] - size * 0.5, points[i + 1] - size * 0.5, size, size);
+      }
+    },
+    drawDarts(vertices, count) {
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < count * 28; i += 28) {
+        ctx.fillStyle = ink(
+          Math.round(vertices[i + 3] * 15),
+          Math.round(vertices[i + 4] * 15),
+          Math.round(vertices[i + 5] * 15),
+        );
+        ctx.globalAlpha = Math.min(1, vertices[i + 6] * 0.55);
+        ctx.beginPath();
+        for (const k of [0, 14, 7, 21]) ctx.lineTo(vertices[i + k], vertices[i + k + 1]);
+        ctx.fill();
       }
     },
   };

@@ -333,6 +333,7 @@
     }
     if (moving && compact.matches) length = drawLinks(top, length);
     renderer.draw(output, length / 7);
+    return output;
   }
 
   // On a phone the descriptions sit between plots. Run the next pattern
@@ -426,7 +427,7 @@
         a[j + 1] += stage.top - top;
       }
       renderer.draw(a, count);
-      return;
+      return a;
     }
 
     render(from, a);
@@ -474,6 +475,7 @@
       if (flock) output[j + 6] *= 1 + 0.56 * Math.sin(2 * Math.PI * Math.min(0.5, amount));
     }
     renderer.draw(output, count);
+    return output;
   }
 
   function scrollState() {
@@ -519,10 +521,9 @@
       const chart = views.chart;
       chart.blend = moving ? mixChart(chart, elapsed) : chart.choice;
       const top = Math.min(scrollY, end - height);
-      if (!moving || compact.matches) drawInline(top);
-      else drawMorph(top);
+      const points = !moving || compact.matches ? drawInline(top) : drawMorph(top);
       if (top < views.network.height && views.network.opacity > 0)
-        swarm.overlay(top, views.network.opacity);
+        swarm.overlay(points, top, views.network.opacity);
     }
     if (moving) frame = requestAnimationFrame(tick);
   }
@@ -562,6 +563,7 @@
   window.addEventListener("scroll", refresh, { passive: true });
   window.addEventListener("resize", measure);
   window.addEventListener("pageshow", measure);
+  document.fonts?.ready.then(measure);
   measure();
   setMotion(moving);
 })();
