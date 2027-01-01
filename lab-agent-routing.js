@@ -460,10 +460,10 @@
   }
 
   const team = [
-    { id: "coord", name: "Coordinator", short: "Route", color: "#c3a6ff" },
-    { id: "guide", name: "Retrieval", short: "Read", color: "#f4bd89" },
-    { id: "sql", name: "SQL analyst", short: "Query", color: "#88e8cc" },
-    { id: "answer", name: "Synthesis", short: "Write", color: "#91bfff" },
+    { id: "coord", name: "Orchestrator Agent", short: "Route", color: "#c3a6ff" },
+    { id: "guide", name: "Retrieval Agent", short: "Read", color: "#88e8cc" },
+    { id: "sql", name: "SQL Agent", short: "Query", color: "#91bfff" },
+    { id: "answer", name: "Synthesis", short: "Write", color: "#f4bd89" },
   ];
   const teamTasks = [
     {
@@ -477,8 +477,8 @@
   window.labSamples.teamTasks = teamTasks;
   const handoff = {
     guide:
-      "The retrieval specialist finds the fields required by the sample reporting guide.",
-    sql: "The SQL specialist ranks four regional totals from the BrightCart sample.",
+      "The retrieval agent finds the fields required by the sample reporting guide.",
+    sql: "The SQL agent ranks four regional totals from the BrightCart sample.",
   };
 
   function scoreWires(score) {
@@ -508,13 +508,13 @@
           color: team.find((member) => member.id === cell.dataset.event).color,
         };
       });
-      const coordinators = events.filter((event) => event.role === "coord");
+      const orchestrators = events.filter((event) => event.role === "coord");
       const specialists = events.filter(
         (event) => event.role === "sql" || event.role === "guide",
       );
       const answer = events.find((event) => event.role === "answer");
-      if (!answer || coordinators.length !== 2) return;
-      const [dispatcher, collector] = coordinators;
+      if (!answer || orchestrators.length !== 2) return;
+      const [dispatcher, collector] = orchestrators;
       const paths = specialists.flatMap((specialist) => [
         { from: dispatcher, to: specialist, color: specialist.color },
         { from: specialist, to: collector, color: specialist.color },
@@ -599,10 +599,10 @@
           roles: ["coord"],
           note:
             guide && sql
-              ? "The coordinator splits the brief into a procedure lookup and a calculation."
-              : "The coordinator assigns the request to the " +
+              ? "The orchestrator agent splits the brief into a procedure lookup and a calculation."
+              : "The orchestrator agent assigns the request to the " +
                 (sql ? "SQL" : "retrieval") +
-                " specialist.",
+                " agent.",
         },
       ];
       if (guide && sql && parallel) {
@@ -626,8 +626,8 @@
         roles: ["coord"],
         note:
           guide && sql
-            ? "The coordinator receives a reporting procedure and a regional ranking."
-            : "The coordinator receives the specialist’s source and finding.",
+            ? "The orchestrator agent receives a reporting procedure and a regional ranking."
+            : "The orchestrator agent receives the other agent’s source and finding.",
       });
       beats.push({
         title: "Write the answer",

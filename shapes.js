@@ -10,12 +10,15 @@ function createShapes(count, samples) {
   const mint = [0.38, 0.96, 0.78];
   const blue = [0.36, 0.68, 1];
 
-  const regions = sales.map(({ color }) =>
+  const rgb = (color) =>
     color
       .slice(1)
       .match(/../g)
-      .map((hex) => parseInt(hex, 16) / 255),
-  );
+      .map((hex) => parseInt(hex, 16) / 255);
+  const regions = sales.map(({ color }) => rgb(color));
+  // EastWest Bank Philippines. Let the lime signal run between the
+  // purple and magenta voices for every banking request.
+  const eastwest = ["#542785", "#d5e04d", "#b2006f"].map(rgb);
   const fractions = sales.map(
     (_, i) => sales.slice(0, i).reduce((sum, row) => sum + row.revenue, 0) / total,
   );
@@ -91,8 +94,7 @@ function createShapes(count, samples) {
     state.flow(packets, put, time, scale);
   }
 
-  // Isometric stacks echo the hardware at the entrance. Every layer
-  // is built from the same travelling packets as the wires that feed it.
+  // After the swarm converges, its trails form the layers of each agent.
   function chip(p, x, y, radius, tint, brightness, spin) {
     const edge = p.i % 7 < 4;
     const u = p.a - 0.5;
@@ -257,10 +259,12 @@ function createShapes(count, samples) {
   }
 
   function language() {
-    const tint = [blue, [1, 0.52, 0.38], mint][state.choice];
+    const [purple, lime, magenta] = eastwest;
     for (const p of packets) {
       const t = p.a;
       const band = (p.i % 80) / 80;
+      const accent = Math.abs(band - 0.5) < 0.106;
+      const signal = wave(12 * t - time * 3 + state.choice) ** 4;
       const amp = Math.sin(Math.PI * t) ** 0.8;
       const pulse = Math.sin(10 * t - time * 1.4 + state.choice);
       const y =
@@ -275,9 +279,9 @@ function createShapes(count, samples) {
         p,
         w * (0.02 + t * 0.96),
         h * y,
-        0.54 + p.size * 0.48,
-        band > 0.65 ? violet : tint,
-        0.27 + p.b * 0.47,
+        0.55 + p.size * 0.52,
+        accent ? lime : band > 0.5 ? purple : magenta,
+        (0.49 + p.b * 0.53 + signal * 0.28) * (accent ? 0.99 : band > 0.5 ? 1.49 : 0.98),
       );
     }
   }

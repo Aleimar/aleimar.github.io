@@ -401,12 +401,12 @@ document.querySelector(".gallery-open").addEventListener("click", () => {
   );
   function routeDescription() {
     const workers = {
-      both: "retrieval and SQL",
-      retrieve: "retrieval",
-      query: "SQL",
+      both: "the retrieval and SQL agents",
+      retrieve: "the retrieval agent",
+      query: "the SQL agent",
     };
     return (
-      "The coordinator routes this request through " +
+      "The orchestrator agent routes this request through " +
       workers[routeSelect.value] +
       " to compose the report. Drag or use arrow keys to change the view."
     );

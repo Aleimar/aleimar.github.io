@@ -87,19 +87,24 @@
       });
     });
     select(initial);
-    return select;
   }
 
   const leader = sales[0];
   const revenue = leader.region + " led with " + money.format(leader.revenue) + ".";
   const request = "To request the report, include the reporting period and metrics.";
-  const selectBrief = choices(views.agents, 0, (i) => {
+  choices(views.agents, 0, (i) => {
     const scene = views.agents;
     scene.question.textContent = teamTasks[i].prompt;
     scene.caption.textContent = [revenue + " " + request, revenue, request][i];
     scene.plot.querySelector(".retrieval").classList.toggle("idle", i === 1);
     scene.plot.querySelector(".sql").classList.toggle("idle", i === 2);
   });
+
+  // The agent labels are shortcuts to the same three sample requests.
+  const briefs = views.agents.el.querySelectorAll(".options button");
+  for (const agent of views.agents.plot.querySelectorAll("[data-brief]")) {
+    agent.addEventListener("click", () => briefs[agent.dataset.brief].click());
+  }
 
   choices(views.chart, 0, (share) => {
     const center = views.chart.plot.querySelector(".total");
@@ -194,9 +199,12 @@
     navTops,
     activeLink = -1;
   const renderer = createPointRenderer(field.querySelector("canvas"), refresh);
-  if (!renderer) return;
+  if (!renderer) {
+    views.network.plot.style.backgroundImage = "var(--swarm-still)";
+    return;
+  }
   showcase.classList.add("ready");
-  const count = renderer.software ? 5600 : compact.matches ? 8400 : 14500;
+  const count = renderer.context2D ? 5600 : compact.matches ? 8400 : 14500;
   const shapes = createShapes(count, window.labSamples);
   const a = new Float32Array(count * 7);
   const b = new Float32Array(count * 7);
@@ -241,7 +249,7 @@
         stage.before = stage.el.querySelector(".wrap").getBoundingClientRect().top + scrollY;
       }
     }
-    network.layout();
+    swarm.layout();
     navTops = links.map(
       (link) => document.querySelector(link.hash).getBoundingClientRect().top + scrollY,
     );
@@ -289,10 +297,7 @@
     });
     plot.addEventListener("dblclick", () => turn(-stage.yaw, -stage.pitch));
   }
-  const network = createNetwork(views.network, (brief) => {
-    selectBrief(brief);
-    measure();
-  });
+  const swarm = createSwarm(views.network, renderer);
   rotate(views.fold);
 
   // With motion reduced, the field is a set of fixed, fully drawn figures.
@@ -426,7 +431,9 @@
 
     render(from, a);
     render(to, b);
-    const xStart = from === views.network ? width * 0.23 : from.left + from.width / 2;
+    const flock = from === views.network;
+    const delay = flock ? 0.075 : 0.12;
+    const xStart = flock ? width * 0.23 : from.left + from.width / 2;
     const xEnd = to.left + to.width / 2;
     const radius = Math.min(122, height * 0.123);
     const direction = Math.sign(xEnd - xStart);
@@ -435,13 +442,16 @@
     for (let k = 0; k < count; k++) {
       const j = 7 * k,
         packet = shapes.packets[k];
-      const amount = ease((t - 0.12 * packet.b) / 0.88);
+      const amount = ease((t - delay * packet.b) / (1 - delay));
       const arc = ease(Math.sin(amount * Math.PI));
       const x0 = from.left + a[j],
         x1 = to.left + b[j];
       const y0 = from.top + a[j + 1],
         y1 = to.top + b[j + 1];
-      const u = packet.c;
+      // At takeoff preserve the order along each wake. The agents' trails
+      // can then bend into two channels without scattering across the page.
+      const follow = flock ? 1 - ease((amount - 0.21) / 0.29) : 0;
+      const u = packet.c + (clamp(x0 / width) - packet.c) * follow * 0.83;
       const phase = u * Math.PI;
       const offset = routeOffset(to, packet, u);
       const spread = Math.sin(phase) * radius;
@@ -453,13 +463,15 @@
         direction * bend * 0.28 +
         packet.nx * spread * jitter * 0.4;
       const midY = height * (0.21 + 0.58 * u + 0.059 * Math.sin(2 * phase)) + bend;
-      const x = x0 + (x1 - x0) * amount;
-      const y = y0 + (y1 - y0) * amount - top;
+      const travel = amount * (1 - follow);
+      const x = x0 + (x1 - x0) * travel;
+      const y = y0 + (y1 - y0) * travel - top;
       output[j] = x + (midX - x) * arc;
       output[j + 1] = y + (midY - y) * arc;
       for (let c = j + 2; c < j + 7; c++) output[c] = a[c] + (b[c] - a[c]) * amount;
       const pulse = Math.cos(phase * 4 - time * 2.9);
       output[j + 6] *= 1 + arc * (pulse * 0.44 - 0.15);
+      if (flock) output[j + 6] *= 1 + 0.56 * Math.sin(2 * Math.PI * Math.min(0.5, amount));
     }
     renderer.draw(output, count);
   }
@@ -485,6 +497,7 @@
         inline || (stage === views.fold && scrollY + height / 2 > stage.center)
           ? 1
           : 1 - ease((delta - 0.205) / 0.156);
+      stage.opacity = labels;
       stage.el.style.setProperty("--labels", labels);
       stage.el.toggleAttribute("data-away", labels < 0.08);
     }
@@ -499,16 +512,17 @@
       return;
     }
     const elapsed = Math.min(0.06, (now - last) / 1000);
-    if (dirty || elapsed >= (renderer.software ? 0.032 : 0.016)) {
+    if (dirty || elapsed >= (renderer.context2D ? 0.032 : 0.016)) {
       if (moving && last) time += elapsed;
       last = now;
       dirty = false;
-      if (scrollY < views.network.height) network.animate(time);
       const chart = views.chart;
       chart.blend = moving ? mixChart(chart, elapsed) : chart.choice;
       const top = Math.min(scrollY, end - height);
       if (!moving || compact.matches) drawInline(top);
       else drawMorph(top);
+      if (top < views.network.height && views.network.opacity > 0)
+        swarm.overlay(top, views.network.opacity);
     }
     if (moving) frame = requestAnimationFrame(tick);
   }

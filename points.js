@@ -25,8 +25,8 @@ function createPointRenderer(canvas, refresh) {
   else canvas.addEventListener("webglcontextlost", useCanvas2D, { once: true });
   if (!backend) return null;
   return {
-    get software() {
-      return !!backend?.software;
+    get context2D() {
+      return backend?.context2D;
     },
     resize(w, h, dpr) {
       size = [w, h, dpr];
@@ -38,6 +38,12 @@ function createPointRenderer(canvas, refresh) {
     },
     draw(points, count) {
       backend?.draw(points, count);
+    },
+    loadAtlas(sheet) {
+      backend?.loadAtlas?.(sheet);
+    },
+    drawOverlay(vertices, split, offset) {
+      backend?.drawOverlay?.(vertices, split, offset);
     },
   };
 }
@@ -67,16 +73,17 @@ function webGLRenderer(canvas) {
     attribute vec3 position;
     attribute vec4 pigment;
     uniform vec3 screen;
+    uniform float offset;
     varying vec4 color;
-    varying float halfSize;
+    varying float across;
     varying float scale;
     void main() {
-      vec2 point = (2. * position.xy / screen.xy - 1.) * vec2(1.,-1.);
+      vec2 point = (2. * (position.xy + vec2(0., offset)) / screen.xy - 1.) * vec2(1.,-1.);
       float size = position.z * screen.z;
       gl_Position = vec4(point, 0., 1.);
       gl_PointSize = max(1., size + 1.);
       scale = gl_PointSize;
-      halfSize = size * .5;
+      across = position.z;
       color = pigment;
     }
   `,
@@ -85,13 +92,26 @@ function webGLRenderer(canvas) {
     gl.FRAGMENT_SHADER,
     `
     precision mediump float;
+    uniform sampler2D atlas;
+    uniform int pass;
     varying vec4 color;
-    varying float halfSize;
+    varying float across;
     varying float scale;
     void main() {
+      // Render just two additional strips at the entrance. Soft lines add
+      // light, and the premultiplied sprites occlude the lines behind them.
+      if (pass == 1) {
+        float intensity = (1. - abs(across)) * color.a;
+        gl_FragColor = vec4(color.rgb * intensity, 0.);
+        return;
+      }
+      if (pass == 2) {
+        gl_FragColor = texture2D(atlas, color.xy, -.65) * color.a;
+        return;
+      }
       vec2 p = abs(gl_PointCoord - .5) * scale;
       float edge = max(p.x, p.y);
-      float opacity = clamp(halfSize + .5 - edge, 0., 1.);
+      float opacity = clamp(scale * .5 - edge, 0., 1.);
       gl_FragColor = vec4(color.rgb * opacity * color.a, 1.);
     }
   `,
@@ -110,15 +130,35 @@ function webGLRenderer(canvas) {
     gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 28, offset);
   }
   const screen = gl.getUniformLocation(program, "screen");
+  const pass = gl.getUniformLocation(program, "pass");
+  const offsetY = gl.getUniformLocation(program, "offset");
   gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.clearColor(0.021, 0.025, 0.047, 1);
   return {
     resize(w, h, dpr) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform3f(screen, w, h, dpr);
     },
+    loadAtlas(sheet) {
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    },
+    drawOverlay(vertices, split, offset) {
+      gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
+      gl.uniform1f(offsetY, offset);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1i(pass, 1);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, split);
+      gl.uniform1i(pass, 2);
+      gl.drawArrays(gl.TRIANGLE_STRIP, split, vertices.length / 7 - split);
+    },
     draw(points, count) {
+      gl.uniform1i(pass, 0);
+      gl.uniform1f(offsetY, 0);
+      gl.blendFunc(gl.ONE, gl.ONE);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.bufferData(gl.ARRAY_BUFFER, points.subarray(0, count * 7), gl.DYNAMIC_DRAW);
       gl.drawArrays(gl.POINTS, 0, count);
@@ -136,7 +176,7 @@ function softwareRenderer(canvas) {
     return (colors[key] ||= "rgb(" + r * 17 + "," + g * 17 + "," + b * 17 + ")");
   }
   return {
-    software: true,
+    context2D: ctx,
     resize(w, h, dpr) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     },

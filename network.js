@@ -1,312 +1,553 @@
-// One question splits into two tool calls. Each physical lane carries its own
-// packets along the same cubic curve as its fine, continuous conductor.
-function createNetwork(scene, onRoute) {
-  const plot = scene.plot;
-  const wiring = plot.querySelector(".wiring");
-  const units = plot.querySelector(".units");
-  const status = scene.el.querySelector(".signal-text");
-  const { sales, money } = window.brightCart;
-  const nodes = [
-    {
-      title: "Coordinator",
-      detail: "Sample request · Sales and procedure",
-      brief: 0,
-      tint: "#aa8bff",
-      icon: '<path d="M-31 10 -23 -12 H-10 L-18 10Z M-14 19 0 -19 H13 L-1 19Z M6 16 13 -3 H26 L19 16Z" fill="currentColor" stroke="none"/>',
-      message: "Coordinator splits the request.",
-    },
-    {
-      title: "Retrieval",
-      detail: "Request fields · Period and metrics",
-      brief: 2,
-      tint: "#52f2ce",
-      icon: '<rect x="-17" y="-21" width="34" height="42" rx="4"/><path d="M-9 -9H8 M-9 0H8 M-9 9H1"/>',
-      message: "Retrieval finds the procedure.",
-    },
-    {
-      title: "SQL analyst",
-      detail:
-        "Sample sales · " + sales[0].region + " leads at " + money.format(sales[0].revenue),
-      brief: 1,
-      tint: "#69acff",
-      icon: '<ellipse cy="-13" rx="20" ry="9"/><path d="M-20 -13V13 C-20 25 20 25 20 13V-13 M-20 0C-20 12 20 12 20 0"/>',
-      message: "SQL compares regional sales.",
-    },
-    {
-      title: "Report",
-      detail: "Sample report · Ranking and procedure",
-      brief: 0,
-      tint: "#ffad77",
-      icon: '<path d="M-22 -18 V19 H23 M-11 9 V-1 M1 9 V-11 M13 9 V-22"/>',
-      message: "Report combines both answers.",
-    },
-  ];
-
-  function chip(node, i) {
-    const id = "chip" + i;
-    const projection = "matrix(.86 .475 -.86 .475 0 0)";
-    const box = '<rect x="-50" y="-50" width="100" height="100" rx="9"/>';
-    const pins = Array.from({ length: 13 }, (_, k) => {
-      const n = -36 + k * 6;
-      return '<path d="M' + n + " 48v8 M48 " + n + 'h8"/>';
-    }).join("");
-    const plates = [32, 22, 12, 2]
-      .map(
-        (y, k) =>
-          '<g class="plate" transform="translate(0 ' +
-          y +
-          ')">' +
-          '<g transform="' +
-          projection +
-          '" fill="#070915" stroke="currentColor" stroke-width=".78" stroke-opacity=".55">' +
-          box +
-          "</g>" +
-          '<g transform="translate(0 -5)"><g transform="' +
-          projection +
-          '" stroke="currentColor" stroke-width="1" stroke-opacity=".86" fill="url(#' +
-          id +
-          '-plane)">' +
-          box +
-          pins +
-          "</g></g>" +
-          "</g>",
-      )
-      .join("");
-    return `<svg viewBox="-112 -112 224 224" aria-hidden="true" color="${node.tint}">
-      <defs>
-        <linearGradient id="${id}-plane" x1="0" y1="0" x2="1" y2=".8">
-          <stop stop-color="#101523"/><stop offset=".54" stop-color="currentColor" stop-opacity=".36"/><stop offset="1" stop-color="#101421"/>
-        </linearGradient>
-        <radialGradient id="${id}-light">
-          <stop stop-color="currentColor" stop-opacity=".75"/><stop offset=".4" stop-color="currentColor" stop-opacity=".21"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="${id}-glass" x1="0" y1="0" x2=".65" y2="1">
-          <stop stop-color="#fff" stop-opacity=".64"/><stop offset=".19" stop-color="currentColor" stop-opacity=".55"/>
-          <stop offset=".59" stop-color="currentColor" stop-opacity=".25"/><stop offset="1" stop-color="currentColor" stop-opacity=".62"/>
-        </linearGradient>
-      </defs>
-      <g>
-        <ellipse class="glow" cy="22" rx="170" ry="116" fill="url(#${id}-light)"/>
-        <g transform="translate(0 37)"><g transform="${projection}" stroke="currentColor" fill="none" stroke-width=".62">
-          <rect x="-63" y="-63" width="126" height="126" rx="10" opacity=".3"/>
-          <rect x="-68" y="-68" width="136" height="136" rx="12" opacity=".42" stroke-dasharray="1 4"/>
-        </g></g>
-        <g class="base">${plates}</g>
-        <g class="cap"><g class="core">
-          <g transform="translate(0 -14)"><g transform="${projection}" fill="url(#${id}-glass)" stroke="currentColor" stroke-width="1">
-            ${box}
-          </g></g>
-          <g transform="translate(0 -21)"><g transform="${projection}">
-            <g fill="#111224" stroke="currentColor" stroke-width="2">${box}</g>
-            <g fill="url(#${id}-glass)" stroke="white" stroke-opacity=".73" stroke-width="1.25">${box}</g>
-            <rect x="-44" y="-44" width="88" height="88" rx="6.5" fill="none" stroke="currentColor" opacity=".84"/>
-            <g color="white" stroke="currentColor" fill="none" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">${node.icon}</g>
-          </g></g>
-        </g></g>
-      </g>
-    </svg><span class="unit-name">${node.title}</span>`;
+// The opening is a flock. Its wakes and the messages passed between
+// neighbors are the particles that gather into the first three agents.
+function createSwarm(scene, renderer) {
+  const surface = scene.plot;
+  let ctx;
+  const tau = Math.PI * 2;
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  function ease(v) {
+    const t = clamp(v);
+    return t * t * (3 - 2 * t);
   }
-  let selected = -1,
-    active = -1;
-  function emphasis() {
-    paths.forEach(([from, to], i) => {
-      const on = selected < 0 || selected === from || selected === to;
-      wiring.children[i].style.opacity = on ? 1 : 0.16;
-    });
-  }
-  function focusUnit(i) {
-    selected = selected === i ? -1 : i;
-    active = -1;
-    buttons.forEach((button, j) => button.setAttribute("aria-pressed", String(selected === j)));
-    emphasis();
-    onRoute(nodes[selected]?.brief ?? 0);
-  }
-  units.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && selected >= 0) focusUnit(-1);
-  });
-  const buttons = nodes.map((node, i) => {
-    const button = document.createElement("button");
-    button.className = "unit";
-    button.type = "button";
-    button.style.setProperty("--tint", node.tint);
-    button.setAttribute("aria-pressed", "false");
-    button.innerHTML = chip(node, i);
-    button.setAttribute(
-      "aria-description",
-      node.message + " Select to highlight the connections and set the next example.",
-    );
-    button.addEventListener("click", () => focusUnit(i));
-    units.append(button);
-    node.glow = button.querySelector(".glow");
-    node.cap = button.querySelector(".cap");
-    node.plates = [...button.querySelectorAll(".plate")];
-    return button;
-  });
-
-  const inks = nodes.map((n) =>
-    n.tint
+  const colors = ["#a88bff", "#48edcf", "#5ea6ff", "#ffab76"];
+  const inks = colors.map((color) =>
+    color
       .slice(1)
       .match(/../g)
       .map((v) => parseInt(v, 16) / 255),
   );
-  const lanes = [];
-  const paths = [
-    [4, 0, 0, 0, 0.21],
-    [0, 1, 1, 0.22, 0.24],
-    [0, 2, 2, 0.22, 0.24],
-    [1, 3, 1, 0.49, 0.24],
-    [2, 3, 2, 0.49, 0.24],
-    [3, 5, 3, 0.76, 0.24],
-  ];
-  let lastWidth, lastHeight;
-  function layout() {
-    const w = scene.width,
-      h = scene.height;
-    if (w === lastWidth && h === lastHeight) return;
-    lastWidth = w;
-    lastHeight = h;
-    const vertical = (w < 760 && h > w) || h > w * 1.12;
-    const centers = (
-      vertical
-        ? [
-            [0.318, 0.404],
-            [0.209, 0.612],
-            [0.764, 0.518],
-            [0.622, 0.737],
-            [-0.16, 0.391],
-            [1.22, 0.707],
-          ]
-        : [
-            [0.219, 0.657],
-            [0.516, 0.481],
-            [0.6, 0.713],
-            [0.82, 0.414],
-            [-0.13, 0.788],
-            [1.11, 0.257],
-          ]
-    ).map(([x, y]) => [x * w, y * h]);
-    const size = vertical
-      ? Math.min(w * 0.253, h * 0.13, 130)
-      : Math.min(w * 0.118, h * 0.192, 205);
-    buttons.forEach((el, i) => {
-      el.style.width = size * (i === 0 ? 1.19 : i === 3 ? 0.93 : 0.91) + "px";
-      el.style.left = centers[i][0] + "px";
-      el.style.top = centers[i][1] + "px";
-      el.dataset.label = vertical
-        ? ["right", "below", "above", "left"][i]
-        : i === 1 || i === 3
-          ? "above"
-          : "below";
-    });
-    wiring.setAttribute("viewBox", "0 0 " + w + " " + h);
-    const lines = [];
-    lanes.length = 0;
-    let seed = 178;
-    const rand = () => (seed = Math.imul(seed, 16807) >>> 0) / 4294967296;
-    paths.forEach(([source, target, role, begin, duration], edge) => {
-      const [x0, y0] = centers[source],
-        [x3, y3] = centers[target];
-      const dx = x3 - x0;
-      const magnitude = vertical
-        ? Math.min(w * 0.433, h * 0.19, 150)
-        : Math.min(w * 0.24, h * 0.43);
-      const color = inks[role];
-      const outer = edge === 0 || edge === 5;
-      const count = vertical ? 38 : 68;
-      lines.push('<g stroke="' + nodes[role].tint + '" fill="none">');
-      for (let i = 0; i < count; i++) {
-        const r = i / (count - 1);
-        const f = r - 0.5,
-          jitter = rand() * 0.028;
-        const wave = Math.sin(r * 1.3 * Math.PI + edge);
-        const distance = magnitude * (outer ? (vertical ? 0.94 : 1.67) : 1);
-        const x1 = x0 + dx * (0.31 + f * 0.18) + distance * 0.072 * wave;
-        const x2 = x3 - dx * (0.365 - f * 0.35) + distance * 0.08 * Math.cos(edge + r * 4);
-        const y1 = y0 + distance * (f * 0.72 + wave * 0.22 + jitter);
-        const y2 = y3 + distance * (-f * 0.99 + Math.sin(r * 5.29 + edge) * 0.31 + jitter);
-        const opacity = rand() * 0.45 + 0.17;
-        lines.push(
-          `<path d="M${x0} ${y0} C${x1} ${y1} ${x2} ${y2} ${x3} ${y3}" stroke-opacity="${opacity}" stroke-width="${i % 6 === 0 ? 1.18 : 0.64}"/>`,
-        );
-        lanes.push({
-          x0,
-          y0,
-          x1,
-          y1,
-          x2,
-          y2,
-          x3,
-          y3,
-          role,
-          source,
-          target,
-          color,
-          begin,
-          duration,
-          offset: rand() * 0.075,
-          speed: 0.07 + rand() * 0.12,
-        });
+
+  // Paint a whole family of glass agents just once, at double resolution.
+  // The front visor and the three strokes on the lid stay legible at a distance.
+  function body(color) {
+    const image = document.createElement("canvas");
+    image.width = image.height = 384;
+    const c = image.getContext("2d");
+    c.setTransform(2, 0, 0, 2, 192, 192);
+    const glass = (x, y, dx, dy, stops) => {
+      const g = c.createLinearGradient(x, y, dx, dy);
+      stops.forEach(([u, ink]) => g.addColorStop(u, ink));
+      return g;
+    };
+    function fill(d, ink, edge, width = 1) {
+      const path = new Path2D(d);
+      c.fillStyle = ink;
+      c.fill(path);
+      if (edge) {
+        c.strokeStyle = edge;
+        c.lineWidth = width;
+        c.stroke(path);
       }
-      lines.push("</g>");
+    }
+    const plate =
+      "M-48 -9Q-49 -16 -41 -20L-17 -32Q-11 -35 -2 -33L38 -25Q48 -23 48 -14L48 9Q48 16 41 18L17 28Q11 31 2 29L-39 20Q-48 18 -48 9Z";
+    const edge = glass(-48, 0, 48, 0, [
+      [0, color + "66"],
+      [0.19, color],
+      [0.7, "#f7fdff"],
+      [1, color + "aa"],
+    ]);
+    for (let i = 2; i >= 0; i--) {
+      c.save();
+      c.translate(0, 6.5 * i + 2);
+      fill(plate, "#060a18", edge, 1.1);
+      fill(
+        plate,
+        glass(-48, 0, 48, 0, [
+          [0, color + "39"],
+          [0.16, color + "06"],
+          [0.67, color + "47"],
+          [0.84, color + "0a"],
+          [1, color + "56"],
+        ]),
+      );
+      c.restore();
+    }
+    fill(
+      plate,
+      glass(-50, 0, 45, 0, [
+        [0, color + "6b"],
+        [0.14, "#0e142b"],
+        [0.57, color + "70"],
+        [0.67, "#f6ffff"],
+        [0.76, color + "95"],
+        [1, "#121429"],
+      ]),
+      edge,
+    );
+    fill(
+      "M-48 -11Q-49 -16 -41 -20L-17 -32Q-11 -35 -2 -33L38 -25Q51 -22 47 -15L20 -1Q14 2 4 0L-39 -8Q-45 -9 -48 -11Z",
+      glass(-4, -34, -11, -1, [
+        [0, "#f2fcff"],
+        [0.12, color],
+        [0.6, color + "ab"],
+        [1, "#f9fdff"],
+      ]),
+      "#ffffffce",
+      1.3,
+    );
+    fill(
+      "M-43 -13L-14 -28Q-10 -30 -4 -29L41 -20L16 -6Q10 -3 6 -4Z",
+      "#0d132e82",
+      color + "c0",
+      0.9,
+    );
+    c.save();
+    c.transform(-0.89, -0.178, 0.34, 0.43, 1, -17);
+    fill("M-17 7L-12 -9H-5L-10 7ZM-7 11L1 -13H8L0 11ZM4 11L9 -3H16L11 11Z", "#ffffffed");
+    c.restore();
+    fill(
+      "M-41 -5 L4 4Q12 5 12 12L12 19Q12 26 5 25L-39 16Q-44 15 -44 9L-44 1Q-44 -4 -41 -5Z",
+      glass(0, 0, 0, 23, [
+        [0, "#10132d"],
+        [1, "#030611"],
+      ]),
+      color,
+      1.35,
+    );
+    for (let i = 0; i < 4; i++) {
+      const x = 21 + i * 5.5,
+        y = 10 - i * 2.4;
+      fill("M" + x + " " + y + "v7l2 -1v-7Z", color + "bb");
+    }
+    return image;
+  }
+  // All four color variants and their lights share one texture. Reuse that artwork
+  // on a 2D canvas if the device cannot run the WebGL version.
+  const sheet = document.createElement("canvas");
+  sheet.width = sheet.height = 1024;
+  const ink = sheet.getContext("2d");
+  colors.forEach((color, i) => {
+    const x = 256 + (i % 2) * 512,
+      y = 256 + (i >> 1) * 512;
+    const glow = ink.createRadialGradient(x, y, 0, x, y, 171);
+    glow.addColorStop(0, color + "74");
+    glow.addColorStop(0.49, color + "26");
+    glow.addColorStop(1, color + "00");
+    ink.fillStyle = glow;
+    ink.fillRect(x - 256, y - 256, 512, 512);
+    ink.drawImage(body(color), x - 192, y - 192);
+  });
+  ink.fillStyle = "#f4ffff";
+  ink.beginPath();
+  ink.roundRect(4, 4, 16, 34, 8);
+  ink.fill();
+  renderer.loadAtlas(sheet);
+
+  let mesh,
+    cursor,
+    ready = false;
+  // Share one packed vertex format with the particle field. Duplicate end
+  // vertices let disconnected strips share a draw call without a visible join.
+  function vertex(x, y, edge, r, g, b, alpha) {
+    mesh[cursor++] = x;
+    mesh[cursor++] = y;
+    mesh[cursor++] = edge;
+    mesh[cursor++] = r;
+    mesh[cursor++] = g;
+    mesh[cursor++] = b;
+    mesh[cursor++] = alpha;
+  }
+  function duplicate() {
+    mesh.copyWithin(cursor, cursor - 7, cursor);
+    cursor += 7;
+  }
+  function ribbon(path, offset, actor, strength) {
+    const signal = offset === null;
+    if (ctx) {
+      const gradient = ctx.createLinearGradient(path[0], path[1], path[60], path[61]);
+      gradient.addColorStop(0, actor.hue);
+      gradient.addColorStop(1, signal ? actor.hue : actor.hue + "00");
+      ctx.globalAlpha = strength;
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = signal ? 1 : 0.77;
+      ctx.beginPath();
+      for (let k = 0; k <= 60; k += 3)
+        ctx.lineTo(path[k], path[k + 1] + offset * (0.055 + (0.14 * k) / 60));
+      ctx.stroke();
+      return;
+    }
+    const [r, g, b] = actor.ink;
+    const width = Math.max(0.72, 1.12 / dpr);
+    for (let j = 0; j <= 60; j += 3) {
+      const t = j / 60;
+      const x = path[j],
+        y = path[j + 1] + offset * (0.055 + 0.14 * t);
+      const next = Math.min(j + 3, 60),
+        prev = Math.max(j - 3, 0);
+      const dx = path[next] - path[prev],
+        dy = path[next + 1] - path[prev + 1];
+      const k = width / Math.max(0.1, Math.sqrt(dx * dx + dy * dy));
+      const alpha = (strength * (signal ? 1 : (1 - t) ** 1.48)) / width;
+      vertex(x + dy * k, y - dx * k, 1, r, g, b, alpha);
+      if (!j) duplicate();
+      vertex(x - dy * k, y + dx * k, -1, r, g, b, alpha);
+    }
+    duplicate();
+  }
+  // Coordinates on the sprite are local to a 96-unit body.
+  function stamp(a, x, y, dx, dy, u, v, du, dv, alpha) {
+    if (ctx) {
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(sheet, u, v, du, dv, x, y, dx, dy);
+      return;
+    }
+    const c = (a.span * Math.cos(a.roll)) / 96;
+    const s = (a.span * Math.sin(a.roll)) / 96;
+    const px = a.x - c * x - s * y,
+      py = a.y - s * x + c * y;
+    const x1 = px - c * dx,
+      y1 = py - s * dx;
+    vertex(px, py, 0, u / 1024, v / 1024, 0, alpha);
+    duplicate();
+    vertex(x1, y1, 0, (u + du) / 1024, v / 1024, 0, alpha);
+    vertex(px - s * dy, py + c * dy, 0, u / 1024, (v + dv) / 1024, 0, alpha);
+    vertex(x1 - s * dy, y1 + c * dy, 0, (u + du) / 1024, (v + dv) / 1024, 0, alpha);
+    duplicate();
+  }
+  const arc = new Float32Array(63);
+  function overlay(scroll, alpha) {
+    ctx = renderer.context2D;
+    if (ctx) {
+      ctx.save();
+      ctx.translate(0, -scroll);
+      ctx.globalCompositeOperation = "lighter";
+    }
+    cursor = 0;
+    for (const a of actors) {
+      if (a.x < -base) continue;
+      for (let i = -2; i <= 2; i++)
+        ribbon(a.trail, i * 1.5 * a.size, a, 0.46 * a.bright * a.fade * alpha);
+      if (!a.signal) continue;
+      for (let i = 0; i <= 20; i++) {
+        const t = i / 20,
+          v = 1 - t;
+        arc[i * 3] = a.x * v * v + 2 * a.midX * t * v + a.peer.x * t * t;
+        arc[i * 3 + 1] = a.y * v * v + 2 * a.midY * t * v + a.peer.y * t * t;
+      }
+      ribbon(arc, null, a, 0.63 * a.signal * alpha);
+    }
+    if (ctx) ctx.globalCompositeOperation = "source-over";
+    const split = cursor / 7;
+    for (const a of [...actors].sort((a, b) => a.size - b.size)) {
+      if (a.x < -base || a.x > w + base) continue;
+      a.span = a.size * (0.4 + 0.6 * alpha);
+      if (ctx) {
+        ctx.save();
+        ctx.translate(a.x, a.y);
+        ctx.rotate(a.roll);
+        ctx.scale(-a.span / 96, a.span / 96);
+      }
+      const opacity = alpha * Math.min(1, a.bright + a.energy * 0.17);
+      stamp(
+        a,
+        -86,
+        -86,
+        172,
+        172,
+        84 + (a.group % 2) * 512,
+        84 + (a.group >> 1) * 512,
+        344,
+        344,
+        opacity,
+      );
+      const blink = 1 - ease((Math.cos(clock * 1.12 + a.seed) - 0.996) / 0.004);
+      for (const start of [-21, -5]) {
+        const x = start + a.gaze;
+        const y = 9 + (x + 21) * 0.205;
+        stamp(a, x - 3, y - 6 * blink, 6, 12 * blink, 2, 2, 20, 38, opacity);
+      }
+      if (ctx) ctx.restore();
+    }
+    if (ctx) ctx.restore();
+    else renderer.drawOverlay(mesh.subarray(0, cursor), split, -scroll);
+  }
+
+  let w,
+    h,
+    dpr,
+    base,
+    compact,
+    top,
+    bottom,
+    actors,
+    titleRight,
+    ceiling,
+    clock = 0;
+  let mouse;
+  let wave;
+  function locate(e) {
+    const r = surface.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  surface.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "touch") mouse = locate(event);
+  });
+  surface.addEventListener("pointerleave", () => {
+    mouse = null;
+  });
+  surface.addEventListener("click", (event) => {
+    if (!document.documentElement.classList.contains("still"))
+      wave = { ...locate(event), start: clock };
+  });
+
+  function layout() {
+    ready = false;
+    w = scene.width;
+    h = scene.height;
+    const copy = scene.el.querySelector(".hero-copy");
+    const foot = scene.el.querySelector(".hero-foot");
+    top = copy.offsetTop + copy.offsetHeight;
+    bottom = foot.offsetTop;
+    const range = document.createRange();
+    range.selectNodeContents(copy.querySelector("h1"));
+    titleRight = range.getBoundingClientRect().right;
+    ceiling = document.querySelector(".mast").offsetHeight;
+    dpr = Math.min(devicePixelRatio || 1, 2, 2880 / w);
+    compact = h > w * 1.12 || (w < 760 && h > w);
+    base = compact
+      ? Math.min(112, w * 0.179, (bottom - top) * 0.148)
+      : Math.min(144, h * 0.126, w * 0.098);
+    const n = compact
+      ? Math.round(Math.min(47, 23 + w * 0.022))
+      : Math.round(Math.min(92, 33 + w * 0.016));
+    if (actors?.length === n) return;
+    let seed = 8731;
+    const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    // Five wake lines and a message arc, each with 21 pairs and two
+    // degenerate vertices. Three textured quads draw the body and eyes.
+    mesh = new Float32Array(n * (6 * 44 + 3 * 6) * 7);
+    actors = Array.from({ length: n }, (_, i) => {
+      const group = [0, 1, 2, 0, 1, 0, 3, 2, 1, 0, 3][i % 11];
+      return {
+        u: (i + random() * 0.85) / n,
+        group,
+        hue: colors[group],
+        ink: inks[group],
+        rad: random() * 0.7 + 0.3,
+        seed: random() * tau,
+        layer: random(),
+        pace: 0.95 + 0.1 * random(),
+        dx: 0,
+        dy: 0,
+        phase: group * 1.68 + (random() - 0.5) * 1.9,
+        trail: new Float32Array(3 * 21),
+      };
     });
-    wiring.innerHTML = lines.join("");
-    emphasis();
   }
-  function phase(time) {
-    return time < 3.4 ? time / 3.55 + 0.042 : ((time - 3.4) % 7.4) / 7.4;
+
+  // A common current guides the flock. Each agent has its own phase,
+  // depth, cruising speed and wing of the formation.
+  // Let the flock rise above the baseline once it has passed the name.
+  function limit(x) {
+    return compact ? top : top - (top - ceiling) * ease((x - titleRight) / (0.18 * w));
   }
-  let formed = false;
-  function animate(time) {
-    const t = phase(time);
-    const step = selected >= 0 ? selected : t < 0.275 ? 0 : t < 0.49 ? 1 : t < 0.73 ? 2 : 3;
-    if (!formed) {
-      const intro = Math.max(0, 1 - time / 2);
-      wiring.style.opacity = 1 - intro ** 2 * 0.68;
-      formed = intro === 0;
+  function place(agent, u, t, j) {
+    const { seed, phase, rad, trail } = agent;
+    const twist = 9.1 * u - t * 0.73 + phase;
+    const y =
+      (0.148 * Math.sin(twist) + 0.092 * Math.cos(twist * 0.54 + seed + t * 0.63)) * rad +
+      0.017 * Math.sin(14 * u + seed + t * 0.77);
+    const z = Math.cos(twist) * 0.5 + 0.5;
+    const x = u + 0.018 * Math.sin(seed + t * 0.52 + u * 9);
+    if (compact) {
+      trail[j] = x * w;
+      trail[j + 1] =
+        top +
+        (bottom - top) *
+          (0.81 - 0.62 * x - 0.12 * Math.sin(6.9 * x - 0.98 + t * 0.36) + y * 1.22);
+    } else {
+      const middle =
+        0.673 -
+        0.29 * ease((x - 0.41) * 1.7) +
+        0.089 * Math.sin(10 * x + 1.1 - t * 0.4) -
+        0.039 * Math.sin(5.1 * x - 1);
+      trail[j] = x * w;
+      trail[j + 1] = h * (middle + y);
     }
-    if (active !== step) {
-      active = step;
-      status.textContent = selected < 0 ? nodes[step].message : nodes[step].detail;
-      status.style.setProperty("color", nodes[step].tint);
-      status.parentElement.style.setProperty("--pulse", nodes[step].tint);
+    const low = limit(trail[j]) + base * 0.45;
+    const high = bottom - base * 0.52;
+    // Round each turn just inside the type, including the tail.
+    const y1 = trail[j + 1];
+    const margin = base * base * 0.27;
+    const y2 = (y1 + low + Math.sqrt((y1 - low) ** 2 + margin)) * 0.5;
+    trail[j + 1] = (y2 + high - Math.sqrt((y2 - high) ** 2 + margin)) * 0.5;
+    trail[j + 2] = z;
+  }
+  function move(time) {
+    const dt = Math.min(0.12, time - clock);
+    const retain = Math.exp(-dt * 4.5);
+    const intro = Math.exp(-time * 2.35);
+    const current = 0.046 * time - intro * 0.27;
+    if (wave && time - wave.start > 2.2) wave = null;
+    for (const agent of actors) {
+      const { seed, trail, layer, pace } = agent;
+      const u = ((agent.u + (current * pace + 1.5) / 1.5) % 1) * 1.5 - 0.19;
+      const distance = (compact ? 0.57 : 0.43) * (0.6 + layer * 0.6);
+      for (let j = 0; j <= 20; j++) {
+        const f = j / 20;
+        place(agent, u - f * distance, time - f * 1.8, j * 3);
+      }
+      agent.x = trail[0];
+      agent.y = trail[1];
+      const depth = 0.58 * layer + 0.42 * trail[2];
+      agent.size = base * (0.2 + 0.88 * depth ** 2.2) * (1 - 0.31 * intro);
+      agent.bright = 0.48 + depth * 0.61;
+      agent.roll = Math.atan2(trail[1] - trail[7], trail[0] - trail[6]) * 0.31;
+      agent.energy = (0.5 + 0.5 * Math.cos(time * 2.3 - (agent.x / w) * 10 + seed * 0.23)) ** 6;
+      agent.fade = 1 - ease((u - 1.08) / 0.19);
+      agent.gaze = 0;
+      let fx = 0,
+        fy = 0;
+      if (mouse) {
+        const dx = agent.x - mouse.x,
+          dy = agent.y - mouse.y;
+        const proximity = ease(1 - Math.hypot(dx, dy) / (base * 2.6));
+        fx = dx * proximity * 0.63;
+        fy = dy * proximity * 0.63;
+        agent.gaze = Math.tanh(dx / base) * proximity * 10;
+        agent.energy += proximity;
+      }
+      if (wave) {
+        const dx = agent.x - wave.x,
+          dy = agent.y - wave.y;
+        const d = Math.hypot(dx, dy);
+        const lag = time - wave.start - (d / Math.max(w, h)) * 1.13;
+        const hit = lag < 0 ? 0 : Math.sin(lag * 6.6) * Math.exp(-lag * 4.4);
+        fx += (dx / (d + 2)) * hit * base * 2;
+        fy += (dy / (d + 2)) * hit * base * 2;
+        agent.energy += Math.max(0, hit * 3);
+      }
+      // Retain the previous steering correction as neighboring agents pass.
+      agent.x += retain * agent.dx + (1 - retain) * fx;
+      agent.y += retain * agent.dy + (1 - retain) * fy;
     }
-    for (let i = 0; i < nodes.length; i++) {
-      const node = nodes[i];
-      const arrival = [0.2, 0.46, 0.46, 0.727][i];
-      const pulse =
-        selected >= 0 ? Number(i === selected) : Math.max(0, 1 - Math.abs(t - arrival) * 9);
-      const intro = Math.max(0, 1 - Math.max(0, time - 0.13 * i) / 1.1);
-      const lift = intro ** 3 * 24 + Math.sin(pulse * 1.6) * 5.4;
-      if (node.lift === lift) continue;
-      node.lift = lift;
-      node.glow.style.opacity = 0.34 + 0.64 * pulse;
-      node.cap.setAttribute("transform", "translate(0 " + -lift * 1.24 + ")");
-      node.plates.forEach((el, k) => {
-        el.setAttribute("transform", "translate(0 " + (32 - 10 * k - lift * 0.31 * k) + ")");
-      });
+    for (let pass = 0; pass < 4; pass++) {
+      for (let i = 0; i < actors.length; i++) {
+        const a = actors[i];
+        for (let j = i + 1; j < actors.length; j++) {
+          const b = actors[j];
+          const dx = a.x - b.x,
+            dy = a.y - b.y;
+          const range = (a.size + b.size) * 0.64;
+          if (Math.abs(dx) > range || Math.abs(dy) > range) continue;
+          const d = Math.sqrt(dx * dx + dy * dy) + 0.001;
+          if (d > range) continue;
+          const push = ((range - d) * 0.46) / d;
+          a.x += dx * push;
+          a.y += dy * push;
+          b.x -= dx * push;
+          b.y -= dy * push;
+        }
+      }
+      for (const a of actors) {
+        const min = limit(a.x - 0.54 * a.size) + 0.71 * a.size;
+        const max = bottom - 0.68 * a.size;
+        a.y = Math.max(min, Math.min(max, a.y));
+      }
+    }
+    // Ease any steering corrections back through the full wake.
+    for (const a of actors) {
+      const path = a.trail,
+        dx = a.x - path[0],
+        dy = a.y - path[1];
+      a.dx = dx;
+      a.dy = dy;
+      for (let j = 0; j <= 20; j++) {
+        const weight = (1 - j / 20) ** 3;
+        path[3 * j] += dx * weight;
+        path[3 * j + 1] += dy * weight;
+      }
     }
   }
+  // Each sender chooses a nearby agent, then keeps that destination for
+  // the duration of the handoff even while both agents are moving.
+  function handoffs(time) {
+    for (const a of actors) {
+      const cycle = time * 0.246 + a.seed / tau;
+      const t = (cycle % 1) * 4;
+      a.signal = 0;
+      if (t >= 1) continue;
+      if (a.sent !== Math.floor(cycle)) {
+        a.sent = Math.floor(cycle);
+        a.peer = null;
+        let best = Infinity;
+        for (const b of actors) {
+          const dx = b.x - a.x,
+            dy = b.y - a.y;
+          if (dx <= 0) continue;
+          const space = Math.hypot(dx, dy) - 0.5 * (a.size + b.size);
+          const cost = Math.abs(space - base * 0.95) + 0.36 * Math.abs(dy);
+          if (cost >= best) continue;
+          best = cost;
+          a.peer = b;
+        }
+      }
+      const b = a.peer;
+      if (!b) continue;
+      const dx = b.x - a.x,
+        dy = b.y - a.y;
+      const d = Math.hypot(dx, dy);
+      const range = ease((3.4 * base - d) / base) * ease(dx / (base * 0.4));
+      const intensity = range * ease(t * 5) * ease((1 - t) * 5);
+      a.signal = intensity;
+      a.midX = a.x + dx * 0.5;
+      a.midY = Math.max(
+        limit(a.midX),
+        Math.min(bottom - base * 0.15, a.y + dy * 0.5 - Math.sin(a.seed) * d * 0.54),
+      );
+      a.beat = t;
+      a.energy += intensity * (1 - t);
+      b.energy += intensity * t;
+    }
+  }
+
   scene.flow = (packets, put, time, scale) => {
-    const t = phase(time);
-    const density = Math.min(1.55, Math.max(1.04, scene.width / 1030));
-    const entry = Math.min(1, 0.22 + time * 0.84);
+    if (!ready || time !== clock) {
+      move(time);
+      handoffs(time);
+      clock = time;
+      ready = true;
+    }
+    const phase = 0.76 * Math.exp(-time * 1.7);
+    const size = Math.min(1.28, Math.max(0.86, base / 80));
     for (const p of packets) {
-      const path = lanes[p.i % lanes.length];
-      const u = (p.a + time * path.speed) % 1;
-      const v = 1 - u,
-        c0 = v * v * v,
-        c1 = 3 * v * v * u,
-        c2 = 3 * v * u * u,
-        c3 = u * u * u;
-      const x = path.x0 * c0 + path.x1 * c1 + path.x2 * c2 + path.x3 * c3;
-      const y = path.y0 * c0 + path.y1 * c1 + path.y2 * c2 + path.y3 * c3;
-      const delta = t - path.begin - path.duration * u - path.offset + 0.04;
-      const pulse = Math.max(0, 1 - 22 * Math.abs(delta));
-      const on = selected < 0 || selected === path.source || selected === path.target;
-      const intensity = ((0.135 + 0.63 * p.c ** 3) * entry + 1.25 * pulse) * (on ? 1 : 0.14);
-      const radius = (0.59 + 1.38 * p.b ** 6 + pulse * 2.08) * density;
-      put(p, x, y, radius / scale, path.color, intensity);
+      const a = actors[p.i % actors.length];
+      if (p.b < 0.14 && a.signal) {
+        const u = clamp(a.beat - (1 - p.c) ** 2 * 0.22);
+        const v = 1 - u;
+        const x = v * v * a.x + 2 * u * v * a.midX + u * u * a.peer.x;
+        const y = v * v * a.y + 2 * u * v * a.midY + u * u * a.peer.y;
+        put(
+          p,
+          x + p.nx * 1.05,
+          y + p.ny * 1.05,
+          ((0.8 + 2.6 * p.c) * size) / scale,
+          a.ink,
+          a.signal * (0.27 + 0.73 * p.c),
+        );
+        continue;
+      }
+      const trail = a.trail;
+      const u = (p.a + time * (0.27 + p.b * 0.07) - phase + 1) % 1;
+      const j = Math.floor(u * 20);
+      const k = j * 3;
+      const f = u * 20 - j;
+      const x = trail[k] + f * (trail[k + 3] - trail[k]);
+      const y = trail[k + 1] + f * (trail[k + 4] - trail[k + 1]);
+      const pulse = (0.5 + 0.5 * Math.sin(time * 4.1 - u * 8 + a.seed)) ** 10;
+      const radius = size * (0.41 + p.size * 0.65 + 0.55 * pulse);
+      const spread = a.size * (0.06 + 0.23 * u);
+      const energy = (0.6 + 0.8 * pulse + 0.16 * a.energy) * (1 - u * u) * a.bright;
+      put(
+        p,
+        x,
+        y + spread * p.ny,
+        radius / scale,
+        a.ink,
+        p.b < 0.14 ? 0 : energy * (0.32 + 0.68 * p.b) * a.fade,
+      );
     }
   };
-  return { layout, animate };
+  return { layout, overlay };
 }

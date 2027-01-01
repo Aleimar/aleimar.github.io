@@ -21,7 +21,10 @@
   <link rel="stylesheet" href="lab-agent-routing.css">
   <link rel="stylesheet" href="lab-agent-interfaces.css">
   <noscript>
-    <style>.collections, .launch { display: none }</style>
+    <style>
+      .collections, .launch { display: none }
+      .hero .plot { background-image: var(--swarm-still) }
+    </style>
   </noscript>
   <script src="agent-engine.js" defer></script>
   <script src="kinetic.js" defer></script>
@@ -72,17 +75,13 @@
       </div>
       <div class="features">
         <section class="feature hero" aria-labelledby="intro" data-shape="network">
-          <div class="plot">
-            <svg class="wiring" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
-            <div class="units" role="group" aria-label="Explore the reporting workflow"></div>
-          </div>
+          <div class="plot" role="img" aria-label="A swarm of agents flies in formation, exchanging pulses of light."></div>
           <div class="hero-copy wrap">
             <h1 id="intro">AL Villabrille<span>.</span></h1>
             <p class="role">Agentic AI Engineer</p>
           </div>
           <div class="hero-foot wrap">
             <a href="#work"><svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg>Explore my work</a>
-            <div class="signal" aria-live="off"><span class="signal-mark"></span><span class="signal-text"></span></div>
           </div>
         </section>
 
@@ -91,7 +90,7 @@
             <div class="copy">
               <p class="category">Multi-agent systems</p>
               <h2 id="agents-title">I build teams of AI agents.</h2>
-              <p>At JPMorganChase, I built a coordinator that combines answers from two agents. One searches documentation. The other runs SQL.</p>
+              <p>At JPMorganChase, I built an orchestrator agent that combines the findings of two specialists. One searches documentation. The other runs SQL.</p>
               <a class="launch" href="#study-multiagent">Step through a handoff<svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
             </div>
             <figure class="example">
@@ -102,9 +101,9 @@
               </div>
               <p class="question">Which region led sales, and how do I request the report?</p>
               <div class="plot">
-                <span class="node-name coordinator">Coordinator</span>
-                <span class="node-name retrieval">Retrieval</span>
-                <span class="node-name sql">SQL analyst</span>
+                <button type="button" class="node-name orchestrator" data-brief="0" aria-label="Orchestrator Agent, show the combined request">Orchestrator Agent</button>
+                <button type="button" class="node-name retrieval" data-brief="2" aria-label="Retrieval Agent, show the procedure request">Retrieval Agent</button>
+                <button type="button" class="node-name sql" data-brief="1" aria-label="SQL Agent, show the sales request">SQL Agent</button>
               </div>
               <figcaption>
                 <div class="result" aria-live="polite">West led with $335,317.70. To request the report, include the reporting period and metrics.</div>
@@ -344,7 +343,7 @@
         <span class="corner tl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
         <div class="stage-caption"><span class="art-cross" aria-hidden="true">+</span> <span class="stage-title">Agent workflow</span></div>
         <label class="route-picker"><span class="sr-only">Route a sample request</span><select aria-label="Route a sample request"><option value="both">Compare and explain</option><option value="retrieve">Look up a report</option><option value="query">Analyze revenue</option></select></label>
-        <canvas tabindex="0" role="img" aria-label="A coordinator sends a request to retrieval and SQL agents and combines their results. Drag or use arrow keys to change the view."></canvas>
+        <canvas tabindex="0" role="img" aria-label="An orchestrator agent sends a request to retrieval and SQL agents and combines their results. Drag or use arrow keys to change the view."></canvas>
         <div class="art-meta"><a class="figure-label" href="#study-multiagent">Trace a handoff</a><span class="drag-hint">Drag to rotate</span></div>
       </div>
       <figcaption class="art-controls">

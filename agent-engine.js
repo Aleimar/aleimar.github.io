@@ -1,4 +1,4 @@
-/* A projected circuit board for a coordinator, two tool-using agents and a report. */
+/* A projected circuit board for an orchestrator, two tool-using agents and a report. */
 window.createAgentEngine = function createAgentEngine(ctx) {
   const tau = Math.PI * 2;
   const palettes = {
@@ -452,15 +452,15 @@ window.createAgentEngine = function createAgentEngine(ctx) {
       .forEach(site);
     // Pin descriptions to the same projected positions as their physical sockets.
     const labels = [
-      ["Coordinator", [0, 1.64, -0.22], palettes.coordinator, "center"],
+      ["Orchestrator Agent", [0, 1.64, -0.22], palettes.coordinator, "center"],
       [
-        "Retrieval",
+        "Retrieval Agent",
         [-1.3, 0.32, 1.04],
         task === "query" ? palettes.idle : palettes.retrieve,
         "right",
       ],
       [
-        "SQL",
+        "SQL Agent",
         [1.37, 0.32, -1.0],
         task === "retrieve" ? palettes.idle : palettes.query,
         "left",
@@ -487,7 +487,7 @@ window.createAgentEngine = function createAgentEngine(ctx) {
         ),
       );
       const y =
-        p.y + (name === "Coordinator" ? -8 : name === "Report" ? 10 : 0);
+        p.y + (name === "Orchestrator Agent" ? -8 : name === "Report" ? 10 : 0);
       ctx.fillStyle = "rgba(13,12,20,.88)";
       ctx.fillRect(x - 3, y - 8, labelWidth + 6, 16);
       ctx.fillStyle = pigment(rgb, 1.13);

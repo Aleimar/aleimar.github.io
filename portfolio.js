@@ -84,7 +84,7 @@
       title: "Meet the reporting team",
       context: "Multi-agent systems · JPMorganChase",
       description:
-        "I built a reporting workflow with retrieval and SQL specialists. Run the sample brief twice, in parallel and in sequence, to see when the coordinator has enough evidence to write its answer.",
+        "I built a reporting workflow with a retrieval agent and a SQL agent. Run the sample brief in parallel and in sequence to see when the orchestrator agent has enough evidence to write its answer.",
       tools: "Google ADK · RAG · SQL",
     },
     graphrag: {

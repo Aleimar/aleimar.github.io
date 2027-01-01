@@ -273,7 +273,7 @@
   background: #293d37;
 }
 .ar-scene .ar-score {
-  --track-width: clamp(5.2rem, 20cqw, 7rem);
+  --track-width: clamp(5.2rem, 23cqw, 8.6rem);
   padding: 0.6rem 0.8rem 0.85rem;
 }
 .ar-scene .ar-grid {
@@ -285,7 +285,8 @@
   color: var(--track, #b9b0c7);
   font-size: clamp(0.7rem, 2.25cqw, 0.86rem);
   font-weight: 550;
-  white-space: nowrap;
+  line-height: 1.15;
+  padding-right: 0.3rem;
 }
 .ar-scene .ar-ruler-label {
   color: var(--ar-muted);
